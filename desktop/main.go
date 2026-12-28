@@ -18,14 +18,19 @@ func main() {
 
 	mygo.App.WhenReady(func() {
 		win := mygo.NewWindow(mygo.WindowOptions{
-			Title:           "Dial",
-			Width:           1120,
-			Height:          740,
-			MinWidth:        820,
-			MinHeight:       560,
-			BackgroundColor: "light-dark(#eceef4, #141418)",
-			StateKey:        "dial-main",
-			URL:             "/",
+			Title:                "Dial",
+			Width:                1140,
+			Height:               740,
+			MinWidth:             860,
+			MinHeight:            580,
+			TitleBarStyle:        mygo.TitleBarHiddenInset,
+			TrafficLightPosition: &mygo.Point{X: 16, Y: 16},
+			TitleBarHeight:       42,
+			Transparent:          true,
+			Vibrancy:             mygo.VibrancySidebar,
+			BackgroundColor:      "light-dark(#eceef4, #141418)",
+			StateKey:             "dial-main",
+			URL:                  "/",
 		})
 
 		go func() {

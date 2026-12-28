@@ -3,16 +3,15 @@ import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { message } from "antdv-next";
 import {
   CheckOutlined,
+  CloseCircleFilled,
   CopyOutlined,
   DeleteOutlined,
   EditOutlined,
   EyeInvisibleOutlined,
   EyeOutlined,
-  KeyOutlined,
   LockOutlined,
   LogoutOutlined,
   PlusOutlined,
-  SafetyCertificateOutlined,
   SearchOutlined,
   SettingOutlined,
   StarFilled,
@@ -59,10 +58,27 @@ function handleGlobalKeydown(e: KeyboardEvent) {
     e.preventDefault();
     searchInputRef.value?.focus();
     searchInputRef.value?.select();
+    return;
   }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "n") {
     e.preventDefault();
     openCreate();
+    return;
+  }
+
+  if (modalOpen.value || settingsOpen.value) return;
+  const tag = (document.activeElement?.tagName || "").toLowerCase();
+  const isSearchFocused = document.activeElement === searchInputRef.value;
+  if ((tag === "input" && !isSearchFocused) || tag === "textarea") return;
+
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    const list = filteredItems.value;
+    if (list.length === 0) return;
+    e.preventDefault();
+    const curIdx = list.findIndex((it) => it.id === selectedId.value);
+    const delta = e.key === "ArrowDown" ? 1 : -1;
+    const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + list.length) % list.length;
+    selectedId.value = list[nextIdx]?.id || "";
   }
 }
 
@@ -125,6 +141,24 @@ const selectedItem = computed(
 const totpCount = computed(() => props.items.filter((i) => i.hasTotp).length);
 const favoriteCount = computed(() => props.items.filter((i) => i.favorite).length);
 
+const activeViewTitle = computed(() => {
+  if (activeTag.value) return `#${activeTag.value}`;
+  if (activeFilter.value === "totp") return "动态密码";
+  if (activeFilter.value === "favorite") return "已收藏";
+  return "全部条目";
+});
+
+const lastSyncLabel = computed(() => {
+  if (!props.vaultState.backendOnline) return "离线缓存";
+  const ts = props.vaultState.lastSyncedAt;
+  if (!ts) return "已连接";
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return "刚刚同步";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin} 分钟前`;
+  return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+});
+
 function selectCategory(cat: "all" | "totp" | "favorite") {
   activeFilter.value = cat;
   activeTag.value = "";
@@ -145,34 +179,22 @@ function getTotp(item: VaultItemView): LiveTOTP {
   };
 }
 
+const DIAL_RING_RADIUS = 18;
+const DIAL_RING_CIRCUMFERENCE = 2 * Math.PI * DIAL_RING_RADIUS;
+
 function totpRingOffset(remaining: number, period: number): number {
-  const circumference = 2 * Math.PI * 17;
   const ratio = Math.max(0, Math.min(1, remaining / Math.max(1, period)));
-  return circumference * (1 - ratio);
+  return DIAL_RING_CIRCUMFERENCE * (1 - ratio);
+}
+
+function totpProgressPercent(remaining: number, period: number): number {
+  return Math.max(0, Math.min(100, (remaining / Math.max(1, period)) * 100));
 }
 
 function totpRingColor(remaining: number): string {
   if (remaining <= 5) return "var(--kv-danger)";
   if (remaining <= 10) return "var(--kv-warning)";
-  return "var(--kv-accent)";
-}
-
-const avatarPalette = [
-  { bg: "rgba(37, 99, 235, 0.11)", fg: "#2563eb" },
-  { bg: "rgba(5, 150, 105, 0.11)", fg: "#059669" },
-  { bg: "rgba(124, 58, 237, 0.11)", fg: "#7c3aed" },
-  { bg: "rgba(217, 119, 6, 0.12)", fg: "#d97706" },
-  { bg: "rgba(219, 39, 119, 0.11)", fg: "#db2777" },
-  { bg: "rgba(15, 118, 110, 0.12)", fg: "#0f766e" },
-];
-
-function avatarStyle(title: string) {
-  let hash = 0;
-  for (let i = 0; i < title.length; i++) {
-    hash = (hash * 31 + title.charCodeAt(i)) >>> 0;
-  }
-  const c = avatarPalette[hash % avatarPalette.length] || avatarPalette[0]!;
-  return { background: c.bg, color: c.fg };
+  return "var(--kv-text)";
 }
 
 function displayHost(rawUrl: string): string {
@@ -206,7 +228,7 @@ function passwordStrength(pw: string): { label: string; score: number; color: st
   if (/[0-9]/.test(pw) && /[^a-zA-Z0-9]/.test(pw)) score++;
   if (score <= 1) return { label: "较弱", score: 1, color: "var(--kv-danger)" };
   if (score === 2) return { label: "一般", score: 2, color: "var(--kv-warning)" };
-  if (score === 3) return { label: "强", score: 3, color: "var(--kv-accent)" };
+  if (score === 3) return { label: "强", score: 3, color: "var(--kv-text)" };
   return { label: "极强", score: 4, color: "var(--kv-success)" };
 }
 
@@ -328,13 +350,15 @@ async function handleLogout() {
   <div class="shell">
     <!-- Left Navigation Rail -->
     <aside class="rail">
+      <div class="rail-drag-zone" aria-hidden="true" />
+
       <div class="rail-header">
-        <div class="rail-mark">
-          <svg width="16" height="16" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <div class="rail-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 28 28" fill="none">
             <circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="2" />
-            <circle cx="14" cy="14" r="3.2" stroke="currentColor" stroke-width="2" />
-            <path d="M14 3.5V6.5M14 21.5V24.5M3.5 14H6.5M21.5 14H24.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            <path d="M16.3 11.7L19.4 8.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <circle cx="14" cy="14" r="2.8" fill="currentColor" />
+            <path d="M14 3.5V6.2M14 21.8V24.5M3.5 14H6.2M21.8 14H24.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <path d="M16.2 11.8L19.4 8.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
           </svg>
         </div>
         <div class="rail-identity">
@@ -344,14 +368,15 @@ async function handleLogout() {
         <button
           type="button"
           class="icon-btn subtle"
+          :title="darkMode ? '切换浅色外观' : '切换深色外观'"
           :aria-label="darkMode ? '切换浅色模式' : '切换深色模式'"
           @click="emit('update:darkMode', !darkMode)"
         >
-          <svg v-if="darkMode" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg v-if="darkMode" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
             <circle cx="12" cy="12" r="4" />
             <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
           </svg>
-          <svg v-else width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg v-else width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
           </svg>
         </button>
@@ -365,31 +390,51 @@ async function handleLogout() {
           :class="{ active: activeFilter === 'all' && !activeTag }"
           @click="selectCategory('all')"
         >
-          <span class="nav-label"><KeyOutlined /> 全部条目</span>
+          <span class="nav-label">
+            <svg class="nav-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <circle cx="9.5" cy="12" r="2.1" />
+              <path d="M11.6 12H17.5M15.5 12v2.1" />
+            </svg>
+            <span>全部条目</span>
+          </span>
           <span class="nav-badge kv-mono">{{ items.length }}</span>
         </button>
+
         <button
           type="button"
           class="nav-row"
           :class="{ active: activeFilter === 'totp' }"
           @click="selectCategory('totp')"
         >
-          <span class="nav-label"><SafetyCertificateOutlined /> 动态密码</span>
+          <span class="nav-label">
+            <svg class="nav-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <span>动态密码</span>
+          </span>
           <span class="nav-badge kv-mono">{{ totpCount }}</span>
         </button>
+
         <button
           type="button"
           class="nav-row"
           :class="{ active: activeFilter === 'favorite' }"
           @click="selectCategory('favorite')"
         >
-          <span class="nav-label"><StarOutlined /> 已收藏</span>
+          <span class="nav-label">
+            <svg class="nav-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 3.5 14.8 9.2 21 10.1 16.5 14.5 17.6 20.7 12 17.7 6.4 20.7 7.5 14.5 3 10.1 9.2 9.2 12 3.5" />
+            </svg>
+            <span>已收藏</span>
+          </span>
           <span class="nav-badge kv-mono">{{ favoriteCount }}</span>
         </button>
       </nav>
 
       <template v-if="allTags.length > 0">
-        <div class="rail-section-label" style="margin-top: 16px">标签</div>
+        <div class="rail-section-label" style="margin-top: 18px">标签</div>
         <div class="tag-nav">
           <button
             v-for="[tg, count] in allTags"
@@ -399,7 +444,10 @@ async function handleLogout() {
             :class="{ active: activeTag === tg }"
             @click="selectTag(tg)"
           >
-            <span class="nav-label"><span class="hash">#</span> {{ tg }}</span>
+            <span class="nav-label">
+              <span class="hash kv-mono">#</span>
+              <span>{{ tg }}</span>
+            </span>
             <span class="nav-badge kv-mono">{{ count }}</span>
           </button>
         </div>
@@ -408,33 +456,41 @@ async function handleLogout() {
       <div class="rail-spacer" />
 
       <div class="rail-footer">
-        <div class="cloud-line">
-          <span class="cloud-dot" :class="{ online: vaultState.backendOnline }" />
-          <span class="cloud-label">
-            {{ vaultState.backendOnline ? "零知识云同步已连接" : "离线缓存模式" }}
-          </span>
+        <div class="sync-status-row">
+          <div class="sync-info">
+            <span class="cloud-dot" :class="{ online: vaultState.backendOnline }" />
+            <span class="sync-text">{{ lastSyncLabel }}</span>
+          </div>
+          <button
+            type="button"
+            class="sync-trigger"
+            :disabled="syncing"
+            title="立即同步"
+            aria-label="立即与云端同步"
+            @click="handleSync"
+          >
+            <SyncOutlined :spin="syncing" />
+          </button>
         </div>
 
-        <div class="rail-tool-row">
-          <button type="button" class="tool-pill" :disabled="syncing" @click="handleSync">
-            <SyncOutlined :spin="syncing" />
-            <span>同步</span>
-          </button>
-          <button type="button" class="tool-pill" @click="settingsOpen = true">
+        <div class="rail-tool-grid">
+          <button type="button" class="tool-cell" @click="settingsOpen = true">
             <SettingOutlined />
             <span>设置</span>
           </button>
-          <button type="button" class="tool-pill" @click="handleLock" title="立即锁定">
+          <button type="button" class="tool-cell" title="锁定保险库" @click="handleLock">
             <LockOutlined />
+            <span>锁定</span>
           </button>
-          <button type="button" class="tool-pill danger" @click="handleLogout" title="退出账号">
+          <button type="button" class="tool-cell danger" title="退出账号" @click="handleLogout">
             <LogoutOutlined />
+            <span>退出</span>
           </button>
         </div>
       </div>
     </aside>
 
-    <!-- Middle List Surface -->
+    <!-- Middle List Card -->
     <section class="panel list-panel">
       <div class="list-topbar">
         <label class="search-box">
@@ -442,11 +498,20 @@ async function handleLogout() {
           <input
             ref="searchInputRef"
             v-model="searchQuery"
-            type="search"
+            type="text"
             placeholder="搜索账号、网站、标签"
             aria-label="搜索条目"
           />
-          <kbd class="kbd-hint kv-mono">⌘K</kbd>
+          <button
+            v-if="searchQuery"
+            type="button"
+            class="search-clear"
+            aria-label="清除搜索"
+            @click="searchQuery = ''"
+          >
+            <CloseCircleFilled />
+          </button>
+          <kbd v-else class="kbd-hint kv-mono">⌘K</kbd>
         </label>
 
         <button
@@ -460,11 +525,16 @@ async function handleLogout() {
         </button>
       </div>
 
-      <div class="list-scroll">
+      <div class="list-subheader">
+        <span class="list-context">{{ activeViewTitle }}</span>
+        <span class="list-count kv-mono">{{ filteredItems.length }}</span>
+      </div>
+
+      <div class="list-scroll" role="listbox" aria-label="凭据列表">
         <div v-if="filteredItems.length === 0" class="list-empty">
           <p class="empty-title">{{ items.length === 0 ? "保险库还是空的" : "没有找到匹配条目" }}</p>
           <p class="empty-sub">
-            {{ items.length === 0 ? "添加你的第一个密码或 2FA 动态码" : "尝试换个关键词或清除筛选" }}
+            {{ items.length === 0 ? "添加你的第一个密码或 2FA 动态码" : "尝试换个关键词或切换左侧分类" }}
           </p>
           <div v-if="items.length === 0" class="empty-actions">
             <a-button type="primary" size="small" @click="openCreate">
@@ -472,20 +542,23 @@ async function handleLogout() {
               新建条目
             </a-button>
             <a-button size="small" :loading="creatingDemo" @click="createSampleEntry">
-              导入示例 (含 2FA)
+              导入示例
             </a-button>
           </div>
         </div>
 
-        <button
+        <div
           v-for="item in filteredItems"
           :key="item.id"
-          type="button"
+          role="option"
+          :aria-selected="item.id === selectedId"
+          tabindex="0"
           class="item-row"
           :class="{ selected: item.id === selectedId }"
           @click="selectedId = item.id"
+          @keydown.enter.prevent="selectedId = item.id"
         >
-          <div class="item-monogram" :style="avatarStyle(item.title)">
+          <div class="item-monogram">
             {{ (item.title || "?").slice(0, 1).toUpperCase() }}
           </div>
           <div class="item-text">
@@ -495,80 +568,68 @@ async function handleLogout() {
             </div>
             <div class="item-meta">{{ item.username || displayHost(item.url) || "未填写账号" }}</div>
           </div>
-          <div v-if="item.hasTotp" class="item-otp-chip kv-mono">
-            <span>{{ formatTotpCode(getTotp(item).code) }}</span>
+          <button
+            v-if="item.hasTotp"
+            type="button"
+            class="item-otp-chip kv-mono"
+            :class="{
+              expiring: getTotp(item).remaining <= 5,
+              copied: copiedField === `list-${item.id}`,
+            }"
+            title="点击直接复制动态码"
+            @click.stop="copyField(`list-${item.id}`, getTotp(item).code, `${item.title} 动态码`, 20)"
+          >
+            <span v-if="copiedField === `list-${item.id}`" class="otp-chip-copied">已复制</span>
+            <span v-else>{{ formatTotpCode(getTotp(item).code) }}</span>
             <span
               class="otp-mini-bar"
               :style="{
-                width: `${(getTotp(item).remaining / Math.max(1, getTotp(item).period)) * 100}%`,
+                width: `${totpProgressPercent(getTotp(item).remaining, getTotp(item).period)}%`,
                 background: totpRingColor(getTotp(item).remaining),
               }"
             />
-          </div>
-        </button>
+          </button>
+        </div>
       </div>
 
       <footer class="list-footer kv-mono">
-        <span>{{ filteredItems.length }} 项</span>
-        <span>·</span>
-        <span>{{ totpCount }} 项启用 2FA</span>
+        <span>{{ items.length }} 项</span>
+        <span class="foot-dot">·</span>
+        <span>{{ totpCount }} 项 2FA</span>
       </footer>
     </section>
 
-    <!-- Right Detail Surface -->
+    <!-- Right Detail Card -->
     <main class="panel detail-panel">
       <div v-if="!selectedItem" class="detail-placeholder">
-        <div class="placeholder-glyph">
-          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <div class="placeholder-glyph" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
             <circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="1.6" />
-            <circle cx="14" cy="14" r="3.2" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="14" cy="14" r="2.8" fill="currentColor" />
             <path d="M14 3.5V6.2M14 21.8V24.5M3.5 14H6.2M21.8 14H24.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-            <path d="M16.3 11.7L19.4 8.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           </svg>
         </div>
-        <h3>选择或新增一条加密凭据</h3>
+        <h3>选择或新增一条凭据</h3>
         <p>所有密码与 TOTP 密钥均在本地用 AES-256-GCM 加密后同步。</p>
+        <div class="placeholder-hints kv-mono">
+          <span><kbd>⌘N</kbd> 新建</span>
+          <span><kbd>⌘K</kbd> 搜索</span>
+          <span><kbd>↑↓</kbd> 切换</span>
+        </div>
       </div>
 
-      <div v-else class="detail-inner">
-        <!-- Header -->
-        <header class="detail-head">
-          <div class="detail-hero">
-            <div class="hero-monogram" :style="avatarStyle(selectedItem.title)">
-              {{ (selectedItem.title || "?").slice(0, 1).toUpperCase() }}
-            </div>
-            <div class="hero-meta">
-              <div class="hero-title-row">
-                <h1>{{ selectedItem.title }}</h1>
-                <span v-if="selectedItem.hasTotp" class="badge-2fa kv-mono">2FA</span>
-              </div>
-              <div class="hero-sub">
-                <a
-                  v-if="selectedItem.url"
-                  :href="selectedItem.url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="domain-link"
-                >
-                  {{ displayHost(selectedItem.url) }} ↗
-                </a>
-                <span v-else class="domain-muted">个人条目</span>
-                <template v-if="selectedItem.tags?.length">
-                  <span class="dot-sep">·</span>
-                  <span v-for="tg in selectedItem.tags" :key="tg" class="tag-pill">#{{ tg }}</span>
-                </template>
-              </div>
-            </div>
-          </div>
-
+      <div v-else class="detail-wrap">
+        <div class="detail-drag-bar">
           <div class="detail-actions">
             <button
               type="button"
               class="icon-btn"
+              :class="{ starred: selectedItem.favorite }"
+              :title="selectedItem.favorite ? '取消收藏' : '收藏'"
               :aria-label="selectedItem.favorite ? '取消收藏' : '收藏'"
               @click="handleToggleFavorite(selectedItem)"
             >
-              <StarFilled v-if="selectedItem.favorite" style="color: #eab308" />
+              <StarFilled v-if="selectedItem.favorite" />
               <StarOutlined v-else />
             </button>
             <button type="button" class="action-btn" @click="openEdit(selectedItem)">
@@ -582,195 +643,271 @@ async function handleLogout() {
               cancel-text="取消"
               @confirm="handleDelete(selectedItem)"
             >
-              <button type="button" class="icon-btn danger" aria-label="删除条目">
+              <button type="button" class="icon-btn danger" title="删除条目" aria-label="删除条目">
                 <DeleteOutlined />
               </button>
             </a-popconfirm>
           </div>
-        </header>
+        </div>
 
-        <!-- Dynamic TOTP Precision Module -->
-        <section v-if="selectedItem.hasTotp" class="otp-module" aria-label="实时动态验证码">
-          <div class="otp-left">
-            <div class="otp-caption">
-              <span>动态验证码</span>
-              <span class="kv-mono otp-spec">
-                TOTP · {{ selectedItem.totpAlgorithm }} · {{ getTotp(selectedItem).period }}s
-              </span>
-            </div>
-            <button
-              type="button"
-              class="otp-digits kv-mono"
+        <div class="detail-scroll">
+          <div class="detail-inner">
+            <!-- Hero Identity -->
+            <section class="detail-hero">
+              <div class="hero-monogram">
+                {{ (selectedItem.title || "?").slice(0, 1).toUpperCase() }}
+              </div>
+              <div class="hero-meta">
+                <div class="hero-title-row">
+                  <h1>{{ selectedItem.title }}</h1>
+                  <span v-if="selectedItem.hasTotp" class="badge-2fa kv-mono">2FA</span>
+                </div>
+                <div class="hero-sub">
+                  <a
+                    v-if="selectedItem.url"
+                    :href="selectedItem.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="domain-link"
+                  >
+                    {{ displayHost(selectedItem.url) }} ↗
+                  </a>
+                  <span v-else class="domain-muted">个人条目</span>
+                  <template v-if="selectedItem.tags?.length">
+                    <span class="sub-dot">·</span>
+                    <span v-for="tg in selectedItem.tags" :key="tg" class="tag-pill">#{{ tg }}</span>
+                  </template>
+                </div>
+              </div>
+            </section>
+
+            <!-- Quiet Precision TOTP Module (No gradients, no glow) -->
+            <section
+              v-if="selectedItem.hasTotp"
+              class="otp-module"
               :class="{ expiring: getTotp(selectedItem).remaining <= 5 }"
-              title="点击直接复制动态码"
-              @click="copyField('totp', getTotp(selectedItem).code, '动态验证码', 20)"
+              aria-label="实时动态验证码"
             >
-              {{ formatTotpCode(getTotp(selectedItem).code) }}
-            </button>
-          </div>
-
-          <div class="otp-right">
-            <div class="ring-wrap" :title="`剩余 ${getTotp(selectedItem).remaining} 秒`">
-              <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
-                <circle
-                  cx="21"
-                  cy="21"
-                  r="17"
-                  fill="none"
-                  stroke="var(--kv-border-strong)"
-                  stroke-width="2.5"
-                />
-                <circle
-                  cx="21"
-                  cy="21"
-                  r="17"
-                  fill="none"
-                  :stroke="totpRingColor(getTotp(selectedItem).remaining)"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  :stroke-dasharray="2 * Math.PI * 17"
-                  :stroke-dashoffset="totpRingOffset(getTotp(selectedItem).remaining, getTotp(selectedItem).period)"
-                  transform="rotate(-90 21 21)"
-                  style="transition: stroke-dashoffset 0.35s linear, stroke 0.25s ease"
-                />
-              </svg>
-              <span class="ring-sec kv-mono">{{ getTotp(selectedItem).remaining }}</span>
-            </div>
-
-            <button
-              type="button"
-              class="copy-primary"
-              :class="{ copied: copiedField === 'totp' }"
-              @click="copyField('totp', getTotp(selectedItem).code, '动态验证码', 20)"
-            >
-              <CheckOutlined v-if="copiedField === 'totp'" />
-              <CopyOutlined v-else />
-              <span>{{ copiedField === "totp" ? "已复制" : "复制" }}</span>
-            </button>
-          </div>
-        </section>
-
-        <!-- Credential Rows -->
-        <section class="cred-card">
-          <div class="cred-row">
-            <div class="cred-body">
-              <div class="cred-label">用户名 / 邮箱</div>
-              <div class="cred-val kv-mono">{{ selectedItem.username || "—" }}</div>
-            </div>
-            <div v-if="selectedItem.username" class="cred-tools">
-              <button
-                type="button"
-                class="row-action-btn"
-                :class="{ copied: copiedField === 'user' }"
-                aria-label="复制用户名"
-                @click="copyField('user', selectedItem.username, '用户名', 0)"
-              >
-                <CheckOutlined v-if="copiedField === 'user'" />
-                <CopyOutlined v-else />
-                <span>{{ copiedField === "user" ? "已复制" : "复制" }}</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="cred-row">
-            <div class="cred-body">
-              <div class="cred-label-row">
-                <span class="cred-label">登录密码</span>
-                <span
-                  v-if="selectedItem.password"
-                  class="strength-pill"
-                  :style="{ color: passwordStrength(selectedItem.password).color }"
+              <div class="otp-left">
+                <div class="otp-caption">
+                  <span>动态验证码</span>
+                  <span class="kv-mono otp-spec">
+                    {{ selectedItem.totpAlgorithm }} · {{ getTotp(selectedItem).period }}s
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  class="otp-digits kv-mono"
+                  :class="{ expiring: getTotp(selectedItem).remaining <= 5 }"
+                  title="点击复制动态码"
+                  @click="copyField('totp', getTotp(selectedItem).code, '动态验证码', 20)"
                 >
-                  {{ passwordStrength(selectedItem.password).label }}
-                </span>
+                  {{ formatTotpCode(getTotp(selectedItem).code) }}
+                </button>
               </div>
-              <div class="cred-val kv-mono">
-                <template v-if="!selectedItem.password">—</template>
-                <template v-else-if="showPassword">
+
+              <div class="otp-right">
+                <div class="ring-wrap" :title="`剩余 ${getTotp(selectedItem).remaining} 秒`">
+                  <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+                    <circle
+                      cx="21"
+                      cy="21"
+                      :r="DIAL_RING_RADIUS"
+                      fill="none"
+                      stroke="var(--kv-border-strong)"
+                      stroke-opacity="0.5"
+                      stroke-width="2.2"
+                    />
+                    <circle
+                      cx="21"
+                      cy="21"
+                      :r="DIAL_RING_RADIUS"
+                      fill="none"
+                      :stroke="totpRingColor(getTotp(selectedItem).remaining)"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      :stroke-dasharray="DIAL_RING_CIRCUMFERENCE"
+                      :stroke-dashoffset="totpRingOffset(getTotp(selectedItem).remaining, getTotp(selectedItem).period)"
+                      transform="rotate(-90 21 21)"
+                      style="transition: stroke-dashoffset 0.35s linear, stroke 0.2s ease"
+                    />
+                  </svg>
                   <span
-                    v-for="(tok, idx) in tokenizePassword(selectedItem.password)"
-                    :key="idx"
-                    :class="
-                      tok.kind === 'digit'
-                        ? 'kv-pw-digit'
-                        : tok.kind === 'symbol'
-                          ? 'kv-pw-symbol'
-                          : ''
-                    "
-                  >{{ tok.ch }}</span>
-                </template>
-                <span v-else class="pw-dots">••••••••••••••••</span>
-              </div>
-            </div>
-            <div v-if="selectedItem.password" class="cred-tools always-visible">
-              <button
-                type="button"
-                class="icon-btn subtle"
-                :aria-label="showPassword ? '隐藏密码' : '显示密码'"
-                @click="showPassword = !showPassword"
-              >
-                <EyeInvisibleOutlined v-if="showPassword" />
-                <EyeOutlined v-else />
-              </button>
-              <button
-                type="button"
-                class="row-action-btn"
-                :class="{ copied: copiedField === 'pwd' }"
-                aria-label="复制密码"
-                @click="copyField('pwd', selectedItem.password, '登录密码', 20)"
-              >
-                <CheckOutlined v-if="copiedField === 'pwd'" />
-                <CopyOutlined v-else />
-                <span>{{ copiedField === "pwd" ? "已复制" : "复制" }}</span>
-              </button>
-            </div>
-          </div>
+                    class="ring-sec kv-mono"
+                    :style="{ color: getTotp(selectedItem).remaining <= 5 ? 'var(--kv-danger)' : undefined }"
+                  >
+                    {{ getTotp(selectedItem).remaining }}
+                  </span>
+                </div>
 
-          <div v-if="selectedItem.url" class="cred-row">
-            <div class="cred-body">
-              <div class="cred-label">网站地址</div>
-              <div class="cred-val">
-                <a
-                  :href="selectedItem.url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="url-link kv-mono"
+                <button
+                  type="button"
+                  class="copy-primary"
+                  :class="{ copied: copiedField === 'totp' }"
+                  @click="copyField('totp', getTotp(selectedItem).code, '动态验证码', 20)"
                 >
-                  {{ selectedItem.url }}
-                </a>
+                  <CheckOutlined v-if="copiedField === 'totp'" />
+                  <CopyOutlined v-else />
+                  <span>{{ copiedField === "totp" ? "已复制" : "复制" }}</span>
+                </button>
               </div>
-            </div>
-            <div class="cred-tools">
-              <button
-                type="button"
-                class="row-action-btn"
-                :class="{ copied: copiedField === 'url' }"
-                aria-label="复制网址"
-                @click="copyField('url', selectedItem.url, '网址', 0)"
-              >
-                <CheckOutlined v-if="copiedField === 'url'" />
-                <CopyOutlined v-else />
-                <span>{{ copiedField === "url" ? "已复制" : "复制" }}</span>
-              </button>
-            </div>
-          </div>
+            </section>
 
-          <div v-if="selectedItem.notes" class="cred-row">
-            <div class="cred-body">
-              <div class="cred-label">备注</div>
-              <div class="cred-notes">{{ selectedItem.notes }}</div>
-            </div>
-          </div>
-        </section>
+            <!-- Credential Rows -->
+            <section class="cred-card">
+              <div class="cred-row">
+                <div class="cred-body">
+                  <div class="cred-label">用户名 / 邮箱</div>
+                  <div class="cred-val kv-mono">{{ selectedItem.username || "—" }}</div>
+                </div>
+                <div v-if="selectedItem.username" class="cred-tools">
+                  <button
+                    type="button"
+                    class="row-action-btn"
+                    :class="{ copied: copiedField === 'user' }"
+                    aria-label="复制用户名"
+                    @click="copyField('user', selectedItem.username, '用户名', 0)"
+                  >
+                    <CheckOutlined v-if="copiedField === 'user'" />
+                    <CopyOutlined v-else />
+                    <span>{{ copiedField === "user" ? "已复制" : "复制" }}</span>
+                  </button>
+                </div>
+              </div>
 
-        <footer class="detail-foot kv-mono">
-          <span>AES-256-GCM</span>
-          <span>·</span>
-          <span>rev {{ selectedItem.version }}</span>
-          <span v-if="selectedItem.updatedAt">
-            · {{ new Date(selectedItem.updatedAt).toLocaleString() }}
-          </span>
-        </footer>
+              <div class="cred-row">
+                <div class="cred-body">
+                  <div class="cred-label-row">
+                    <span class="cred-label">登录密码</span>
+                    <div v-if="selectedItem.password" class="strength-inline">
+                      <div class="strength-mini-bars" aria-hidden="true">
+                        <span
+                          v-for="n in 4"
+                          :key="n"
+                          :style="{
+                            background:
+                              n <= passwordStrength(selectedItem.password).score
+                                ? passwordStrength(selectedItem.password).color
+                                : 'var(--kv-border-strong)',
+                          }"
+                        />
+                      </div>
+                      <span
+                        class="strength-pill"
+                        :style="{ color: passwordStrength(selectedItem.password).color }"
+                      >
+                        {{ passwordStrength(selectedItem.password).label }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="cred-val kv-mono">
+                    <template v-if="!selectedItem.password">—</template>
+                    <template v-else-if="showPassword">
+                      <span
+                        v-for="(tok, idx) in tokenizePassword(selectedItem.password)"
+                        :key="idx"
+                        :class="
+                          tok.kind === 'digit'
+                            ? 'kv-pw-digit'
+                            : tok.kind === 'symbol'
+                              ? 'kv-pw-symbol'
+                              : ''
+                        "
+                      >{{ tok.ch }}</span>
+                    </template>
+                    <span v-else class="pw-dots">••••••••••••••••</span>
+                  </div>
+                  <div v-if="showPassword && selectedItem.password" class="pw-legend">
+                    <span><i class="leg-dot alpha" />字母</span>
+                    <span><i class="leg-dot digit" />数字</span>
+                    <span><i class="leg-dot symbol" />符号</span>
+                  </div>
+                </div>
+                <div v-if="selectedItem.password" class="cred-tools">
+                  <button
+                    type="button"
+                    class="icon-btn subtle"
+                    :title="showPassword ? '隐藏密码' : '显示密码'"
+                    :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+                    @click="showPassword = !showPassword"
+                  >
+                    <EyeInvisibleOutlined v-if="showPassword" />
+                    <EyeOutlined v-else />
+                  </button>
+                  <button
+                    type="button"
+                    class="row-action-btn"
+                    :class="{ copied: copiedField === 'pwd' }"
+                    aria-label="复制密码"
+                    @click="copyField('pwd', selectedItem.password, '登录密码', 20)"
+                  >
+                    <CheckOutlined v-if="copiedField === 'pwd'" />
+                    <CopyOutlined v-else />
+                    <span>{{ copiedField === "pwd" ? "已复制" : "复制" }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div v-if="selectedItem.url" class="cred-row">
+                <div class="cred-body">
+                  <div class="cred-label">网站地址</div>
+                  <div class="cred-val">
+                    <a
+                      :href="selectedItem.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="url-link kv-mono"
+                    >
+                      {{ selectedItem.url }}
+                    </a>
+                  </div>
+                </div>
+                <div class="cred-tools">
+                  <button
+                    type="button"
+                    class="row-action-btn"
+                    :class="{ copied: copiedField === 'url' }"
+                    aria-label="复制网址"
+                    @click="copyField('url', selectedItem.url, '网址', 0)"
+                  >
+                    <CheckOutlined v-if="copiedField === 'url'" />
+                    <CopyOutlined v-else />
+                    <span>{{ copiedField === "url" ? "已复制" : "复制" }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div v-if="selectedItem.notes" class="cred-row">
+                <div class="cred-body">
+                  <div class="cred-label">备注</div>
+                  <div class="cred-notes">{{ selectedItem.notes }}</div>
+                </div>
+                <div class="cred-tools">
+                  <button
+                    type="button"
+                    class="row-action-btn"
+                    :class="{ copied: copiedField === 'notes' }"
+                    aria-label="复制备注"
+                    @click="copyField('notes', selectedItem.notes, '备注', 0)"
+                  >
+                    <CheckOutlined v-if="copiedField === 'notes'" />
+                    <CopyOutlined v-else />
+                    <span>{{ copiedField === "notes" ? "已复制" : "复制" }}</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <footer class="detail-foot kv-mono">
+              <span>AES-256-GCM</span>
+              <span>·</span>
+              <span>rev {{ selectedItem.version }}</span>
+              <span v-if="selectedItem.updatedAt">
+                · {{ new Date(selectedItem.updatedAt).toLocaleString() }}
+              </span>
+            </footer>
+          </div>
+        </div>
       </div>
     </main>
 
@@ -795,31 +932,42 @@ async function handleLogout() {
   height: 100%;
   width: 100%;
   display: grid;
-  grid-template-columns: 206px 306px 1fr;
+  grid-template-columns: 214px 308px 1fr;
   gap: 8px;
   padding: 8px;
-  background: var(--kv-canvas);
+  background: transparent;
 }
 
-/* Left Rail */
+/* ==========================================================================
+   Left Navigation Rail
+   ========================================================================== */
 .rail {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: 6px 6px 4px;
+  padding: calc(max(8px, var(--mygo-titlebar-controls-bottom, 0px)) + 8px) 6px 4px;
   min-height: 0;
+  user-select: none;
+}
+
+.rail-drag-zone {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: max(38px, calc(var(--mygo-titlebar-controls-bottom, 0px) + 10px));
+  --app-region: drag;
 }
 
 .rail-header {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 4px 4px 16px;
+  padding: 2px 6px 16px;
 }
 
 .rail-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
   background: var(--kv-primary);
   color: var(--kv-primary-fg);
   display: flex;
@@ -835,9 +983,10 @@ async function handleLogout() {
 
 .rail-title {
   font-size: 13.5px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-weight: 680;
+  letter-spacing: -0.015em;
   line-height: 1.2;
+  color: var(--kv-text);
 }
 
 .rail-user {
@@ -846,14 +995,14 @@ async function handleLogout() {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  margin-top: 1px;
 }
 
 .rail-section-label {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 550;
   color: var(--kv-text-faint);
-  letter-spacing: 0.03em;
-  padding: 0 8px 6px;
+  padding: 0 10px 5px;
 }
 
 .rail-nav,
@@ -865,7 +1014,7 @@ async function handleLogout() {
 
 .tag-nav {
   overflow-y: auto;
-  max-height: 180px;
+  max-height: 200px;
 }
 
 .nav-row {
@@ -874,11 +1023,12 @@ async function handleLogout() {
   background: transparent;
   color: var(--kv-text-secondary);
   width: 100%;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 9px;
-  border-radius: 8px;
+  padding: 0 10px;
+  border-radius: 7px;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -893,7 +1043,12 @@ async function handleLogout() {
 .nav-row.active {
   background: var(--kv-surface);
   color: var(--kv-text);
-  box-shadow: var(--kv-shadow-pill);
+  font-weight: 600;
+  box-shadow: var(--kv-shadow-chosen);
+}
+
+.nav-row.active .nav-ico {
+  color: var(--kv-text);
 }
 
 .nav-label {
@@ -904,6 +1059,11 @@ async function handleLogout() {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.nav-ico {
+  color: var(--kv-text-muted);
+  flex-shrink: 0;
 }
 
 .hash {
@@ -920,17 +1080,26 @@ async function handleLogout() {
 }
 
 .rail-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   padding-top: 10px;
   border-top: 1px solid var(--kv-divider);
 }
 
-.cloud-line {
+.sync-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 6px 4px;
+}
+
+.sync-info {
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 0 6px 10px;
-  font-size: 11.5px;
-  color: var(--kv-text-muted);
+  min-width: 0;
 }
 
 .cloud-dot {
@@ -945,51 +1114,77 @@ async function handleLogout() {
   background: var(--kv-success);
 }
 
-.cloud-label {
+.sync-text {
+  font-size: 11.5px;
+  color: var(--kv-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.rail-tool-row {
-  display: flex;
-  gap: 4px;
-}
-
-.tool-pill {
+.sync-trigger {
   appearance: none;
-  border: 1px solid var(--kv-border);
-  background: var(--kv-surface);
-  color: var(--kv-text-secondary);
-  height: 30px;
-  padding: 0 9px;
-  border-radius: 8px;
-  font-size: 12px;
-  display: inline-flex;
+  border: none;
+  background: transparent;
+  color: var(--kv-text-muted);
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
   cursor: pointer;
-  flex: 1;
+  flex-shrink: 0;
   transition: background 0.12s ease, color 0.12s ease;
 }
 
-.tool-pill:hover {
+.sync-trigger:hover:not(:disabled) {
   background: var(--kv-surface-hover);
   color: var(--kv-text);
 }
 
-.tool-pill.danger:hover {
-  color: var(--kv-danger);
-  border-color: var(--kv-danger-soft);
-  background: var(--kv-danger-soft);
+.rail-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
 }
 
-/* Floating Panels */
+.tool-cell {
+  appearance: none;
+  border: none;
+  background: var(--kv-chip);
+  color: var(--kv-text-secondary);
+  height: 30px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.tool-cell:hover {
+  background: var(--kv-surface);
+  color: var(--kv-text);
+  box-shadow: var(--kv-shadow-control);
+}
+
+.tool-cell.danger:hover {
+  background: var(--kv-danger-soft);
+  color: var(--kv-danger);
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   Floating Cards
+   ========================================================================== */
 .panel {
   background: var(--kv-surface);
-  border-radius: 14px;
-  border: 1px solid var(--kv-border);
+  border-radius: var(--kv-radius-card);
+  border: 1px solid var(--kv-card-border);
   box-shadow: var(--kv-shadow-card);
   min-height: 0;
   display: flex;
@@ -997,13 +1192,20 @@ async function handleLogout() {
   overflow: hidden;
 }
 
-/* Middle List Panel */
+/* ==========================================================================
+   Middle List Panel
+   ========================================================================== */
 .list-topbar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 11px 11px 10px;
-  border-bottom: 1px solid var(--kv-divider);
+  gap: 7px;
+  padding: 10px 10px 9px;
+  --app-region: drag;
+}
+
+.search-box,
+.add-btn {
+  --app-region: no-drag;
 }
 
 .search-box {
@@ -1011,11 +1213,11 @@ async function handleLogout() {
   display: flex;
   align-items: center;
   gap: 7px;
-  height: 34px;
+  height: 33px;
   padding: 0 9px;
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--kv-surface-subtle);
-  border: 1px solid transparent;
+  border: 1px solid var(--kv-border);
   transition: border-color 0.14s ease, background 0.14s ease;
 }
 
@@ -1027,6 +1229,7 @@ async function handleLogout() {
 .search-ico {
   color: var(--kv-text-faint);
   font-size: 13px;
+  flex-shrink: 0;
 }
 
 .search-box input {
@@ -1043,21 +1246,38 @@ async function handleLogout() {
   color: var(--kv-text-faint);
 }
 
+.search-clear {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--kv-text-faint);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.search-clear:hover {
+  color: var(--kv-text-secondary);
+}
+
 .kbd-hint {
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--kv-text-faint);
   padding: 1px 5px;
-  border-radius: 5px;
+  border-radius: 4px;
   border: 1px solid var(--kv-border);
   background: var(--kv-surface);
+  flex-shrink: 0;
 }
 
 .add-btn {
   appearance: none;
   border: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 33px;
+  height: 33px;
+  border-radius: 8px;
   background: var(--kv-primary);
   color: var(--kv-primary-fg);
   display: flex;
@@ -1065,17 +1285,36 @@ async function handleLogout() {
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: opacity 0.14s ease;
+  transition: background 0.14s ease;
 }
 
 .add-btn:hover {
-  opacity: 0.88;
+  background: var(--kv-primary-hover);
+}
+
+.list-subheader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 13px 7px;
+  border-bottom: 1px solid var(--kv-divider);
+}
+
+.list-context {
+  font-size: 11.5px;
+  font-weight: 550;
+  color: var(--kv-text-muted);
+}
+
+.list-count {
+  font-size: 11px;
+  color: var(--kv-text-faint);
 }
 
 .list-scroll {
   flex: 1;
   overflow-y: auto;
-  padding: 7px;
+  padding: 6px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1083,13 +1322,13 @@ async function handleLogout() {
 
 .list-empty {
   margin: auto;
-  padding: 24px 16px;
+  padding: 28px 18px;
   text-align: center;
 }
 
 .empty-title {
   margin: 0;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--kv-text);
 }
@@ -1107,7 +1346,7 @@ async function handleLogout() {
 }
 
 .item-row {
-  appearance: none;
+  position: relative;
   border: 1px solid transparent;
   background: transparent;
   color: var(--kv-text);
@@ -1116,31 +1355,43 @@ async function handleLogout() {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 10px;
-  border-radius: 10px;
+  padding: 8px 9px;
+  border-radius: 8px;
   cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  outline: none;
+  transition: background 0.12s ease;
 }
 
 .item-row:hover {
-  background: var(--kv-surface-subtle);
+  background: var(--kv-surface-hover);
 }
 
 .item-row.selected {
   background: var(--kv-surface-active);
-  border-color: var(--kv-border);
+}
+
+.item-row:focus-visible {
+  box-shadow: 0 0 0 2px var(--kv-accent);
 }
 
 .item-monogram {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
+  width: 33px;
+  height: 33px;
+  border-radius: 8px;
+  background: var(--kv-surface-subtle);
+  border: 1px solid var(--kv-border);
+  color: var(--kv-text-secondary);
   font-size: 13.5px;
   font-weight: 650;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.item-row.selected .item-monogram {
+  background: var(--kv-surface);
+  color: var(--kv-text);
 }
 
 .item-text {
@@ -1156,14 +1407,15 @@ async function handleLogout() {
 
 .item-name {
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 580;
+  letter-spacing: -0.01em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .item-star {
-  color: #eab308;
+  color: var(--kv-star);
   font-size: 11px;
   flex-shrink: 0;
 }
@@ -1180,14 +1432,38 @@ async function handleLogout() {
 .item-otp-chip {
   position: relative;
   overflow: hidden;
+  appearance: none;
   font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.03em;
   color: var(--kv-text-secondary);
-  background: var(--kv-surface-subtle);
+  background: var(--kv-surface);
   border: 1px solid var(--kv-border);
   padding: 3px 7px 5px;
-  border-radius: 7px;
+  border-radius: 6px;
   flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.item-otp-chip:hover {
+  border-color: var(--kv-border-strong);
+  color: var(--kv-text);
+}
+
+.item-otp-chip.expiring {
+  color: var(--kv-danger);
+}
+
+.item-otp-chip.copied {
+  background: var(--kv-success-soft);
+  border-color: transparent;
+  color: var(--kv-success);
+}
+
+.otp-chip-copied {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-size: 10.5px;
 }
 
 .otp-mini-bar {
@@ -1195,34 +1471,67 @@ async function handleLogout() {
   left: 0;
   bottom: 0;
   height: 2px;
-  transition: width 0.35s linear, background 0.25s ease;
+  transition: width 0.35s linear, background 0.2s ease;
 }
 
 .list-footer {
-  padding: 8px 14px;
+  padding: 7px 13px;
   border-top: 1px solid var(--kv-divider);
   font-size: 11px;
   color: var(--kv-text-faint);
   display: flex;
+  align-items: center;
   gap: 6px;
 }
 
-/* Right Detail Panel */
-.detail-panel {
+.foot-dot {
+  opacity: 0.5;
+}
+
+/* ==========================================================================
+   Right Detail Panel
+   ========================================================================== */
+.detail-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.detail-drag-bar {
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 max(18px, calc(var(--mygo-titlebar-inset-right, 0px) + 12px)) 0 24px;
+  --app-region: drag;
+}
+
+.detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  --app-region: no-drag;
+}
+
+.detail-scroll {
+  flex: 1;
   overflow-y: auto;
+  min-height: 0;
 }
 
 .detail-placeholder {
   margin: auto;
   text-align: center;
-  padding: 32px;
-  max-width: 320px;
+  padding: 36px;
+  max-width: 340px;
 }
 
 .placeholder-glyph {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
   background: var(--kv-surface-subtle);
   border: 1px solid var(--kv-border);
   color: var(--kv-text-faint);
@@ -1236,42 +1545,56 @@ async function handleLogout() {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
+  color: var(--kv-text);
 }
 
 .detail-placeholder p {
   margin: 6px 0 0;
   font-size: 12.5px;
   color: var(--kv-text-muted);
-  line-height: 1.5;
+  line-height: 1.55;
+}
+
+.placeholder-hints {
+  margin-top: 16px;
+  display: inline-flex;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--kv-text-faint);
+}
+
+.placeholder-hints kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  margin-right: 3px;
+  border-radius: 4px;
+  background: var(--kv-surface-subtle);
+  border: 1px solid var(--kv-border);
+  color: var(--kv-text-secondary);
 }
 
 .detail-inner {
-  padding: 24px 28px 28px;
-  max-width: 720px;
+  padding: 6px 28px 30px;
+  max-width: 700px;
   width: 100%;
-}
-
-.detail-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 22px;
 }
 
 .detail-hero {
   display: flex;
   align-items: center;
   gap: 14px;
-  min-width: 0;
+  margin-bottom: 22px;
 }
 
 .hero-monogram {
   width: 46px;
   height: 46px;
-  border-radius: 12px;
-  font-size: 20px;
-  font-weight: 700;
+  border-radius: 11px;
+  background: var(--kv-surface-subtle);
+  border: 1px solid var(--kv-border);
+  color: var(--kv-text);
+  font-size: 19px;
+  font-weight: 680;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1280,6 +1603,7 @@ async function handleLogout() {
 
 .hero-meta {
   min-width: 0;
+  flex: 1;
 }
 
 .hero-title-row {
@@ -1290,21 +1614,24 @@ async function handleLogout() {
 
 .hero-title-row h1 {
   margin: 0;
-  font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-size: 21px;
+  font-weight: 680;
+  letter-spacing: -0.025em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--kv-text);
 }
 
 .badge-2fa {
-  font-size: 10.5px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
   padding: 2px 6px;
-  border-radius: 6px;
-  background: var(--kv-accent-soft);
-  color: var(--kv-accent);
+  border-radius: 5px;
+  background: var(--kv-chip);
+  color: var(--kv-text-secondary);
+  flex-shrink: 0;
 }
 
 .hero-sub {
@@ -1331,7 +1658,7 @@ async function handleLogout() {
   color: var(--kv-text-faint);
 }
 
-.dot-sep {
+.sub-dot {
   opacity: 0.45;
 }
 
@@ -1340,39 +1667,38 @@ async function handleLogout() {
   color: var(--kv-text-muted);
 }
 
-.detail-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
 .icon-btn,
 .action-btn {
   appearance: none;
   border: 1px solid var(--kv-border);
   background: var(--kv-surface);
   color: var(--kv-text-secondary);
-  height: 32px;
-  border-radius: 8px;
+  height: 30px;
+  border-radius: 7px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   cursor: pointer;
   font-size: 12.5px;
   font-weight: 500;
+  box-shadow: var(--kv-shadow-control);
   transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
 .icon-btn {
-  width: 32px;
+  width: 30px;
   padding: 0;
 }
 
 .icon-btn.subtle {
   border-color: transparent;
   background: transparent;
+  box-shadow: none;
+}
+
+.icon-btn.starred {
+  color: var(--kv-star);
 }
 
 .action-btn {
@@ -1387,31 +1713,39 @@ async function handleLogout() {
 
 .icon-btn.danger:hover {
   color: var(--kv-danger);
-  border-color: var(--kv-danger-soft);
+  border-color: transparent;
   background: var(--kv-danger-soft);
+  box-shadow: none;
 }
 
-/* Precision TOTP Module */
+/* ==========================================================================
+   Quiet Precision TOTP Module
+   ========================================================================== */
 .otp-module {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 20px;
-  border-radius: 13px;
+  padding: 16px 18px;
+  border-radius: 12px;
   background: var(--kv-surface-subtle);
   border: 1px solid var(--kv-border);
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+  transition: border-color 0.2s ease;
+}
+
+.otp-module.expiring {
+  border-color: var(--kv-danger-soft);
 }
 
 .otp-caption {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 550;
   color: var(--kv-text-muted);
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
 
 .otp-spec {
@@ -1426,16 +1760,16 @@ async function handleLogout() {
   padding: 0;
   margin: 0;
   font-size: 32px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 680;
+  letter-spacing: 0.13em;
   line-height: 1.1;
   color: var(--kv-text);
   cursor: pointer;
-  transition: color 0.2s ease, opacity 0.14s ease;
+  transition: opacity 0.14s ease, color 0.2s ease;
 }
 
 .otp-digits:hover {
-  opacity: 0.8;
+  opacity: 0.72;
 }
 
 .otp-digits.expiring {
@@ -1445,7 +1779,7 @@ async function handleLogout() {
 .otp-right {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .ring-wrap {
@@ -1460,7 +1794,7 @@ async function handleLogout() {
 .ring-sec {
   position: absolute;
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--kv-text-secondary);
 }
 
@@ -1469,20 +1803,20 @@ async function handleLogout() {
   border: none;
   background: var(--kv-primary);
   color: var(--kv-primary-fg);
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 9px;
+  height: 33px;
+  padding: 0 13px;
+  border-radius: 8px;
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 550;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  transition: background 0.14s ease, opacity 0.14s ease;
+  transition: background 0.14s ease;
 }
 
 .copy-primary:hover {
-  opacity: 0.9;
+  background: var(--kv-primary-hover);
 }
 
 .copy-primary.copied {
@@ -1490,9 +1824,11 @@ async function handleLogout() {
   color: #ffffff;
 }
 
-/* Credential Rows Card */
+/* ==========================================================================
+   Credential Card
+   ========================================================================== */
 .cred-card {
-  border-radius: 13px;
+  border-radius: 12px;
   border: 1px solid var(--kv-border);
   background: var(--kv-surface);
   overflow: hidden;
@@ -1502,7 +1838,7 @@ async function handleLogout() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
   padding: 14px 18px;
   border-bottom: 1px solid var(--kv-divider);
   transition: background 0.12s ease;
@@ -1524,7 +1860,8 @@ async function handleLogout() {
 .cred-label-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+  margin-bottom: 3px;
 }
 
 .cred-label {
@@ -1534,17 +1871,37 @@ async function handleLogout() {
   margin-bottom: 3px;
 }
 
+.cred-label-row .cred-label {
+  margin-bottom: 0;
+}
+
+.strength-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.strength-mini-bars {
+  display: inline-flex;
+  gap: 2.5px;
+}
+
+.strength-mini-bars span {
+  width: 10px;
+  height: 3px;
+  border-radius: 999px;
+}
+
 .strength-pill {
   font-size: 11px;
   font-weight: 600;
-  margin-bottom: 3px;
 }
 
 .cred-val {
   font-size: 14px;
   color: var(--kv-text);
   word-break: break-all;
-  line-height: 1.45;
+  line-height: 1.48;
 }
 
 .pw-dots {
@@ -1552,14 +1909,50 @@ async function handleLogout() {
   color: var(--kv-text-secondary);
 }
 
+.pw-legend {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--kv-text-faint);
+}
+
+.pw-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.leg-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.leg-dot.alpha {
+  background: var(--kv-text);
+}
+
+.leg-dot.digit {
+  background: var(--kv-pw-digit);
+}
+
+.leg-dot.symbol {
+  background: var(--kv-pw-symbol);
+}
+
 .url-link {
-  color: var(--kv-accent);
-  text-decoration: none;
+  color: var(--kv-text);
+  text-decoration: underline;
+  text-decoration-color: var(--kv-border-strong);
+  text-underline-offset: 3px;
   font-size: 13px;
 }
 
 .url-link:hover {
-  text-decoration: underline;
+  text-decoration-color: var(--kv-text);
 }
 
 .cred-notes {
@@ -1572,15 +1965,8 @@ async function handleLogout() {
 .cred-tools {
   display: flex;
   align-items: center;
-  gap: 4px;
-  opacity: 0;
-  transition: opacity 0.14s ease;
-}
-
-.cred-tools.always-visible,
-.cred-row:hover .cred-tools,
-.cred-row:focus-within .cred-tools {
-  opacity: 1;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .row-action-btn {
@@ -1588,7 +1974,7 @@ async function handleLogout() {
   border: 1px solid var(--kv-border);
   background: var(--kv-surface);
   color: var(--kv-text-secondary);
-  height: 29px;
+  height: 28px;
   padding: 0 10px;
   border-radius: 7px;
   font-size: 12px;
@@ -1597,25 +1983,28 @@ async function handleLogout() {
   align-items: center;
   gap: 5px;
   cursor: pointer;
-  transition: all 0.12s ease;
+  box-shadow: var(--kv-shadow-control);
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
 .row-action-btn:hover {
-  background: var(--kv-surface-hover);
+  border-color: var(--kv-border-strong);
   color: var(--kv-text);
 }
 
 .row-action-btn.copied {
-  border-color: var(--kv-success-soft);
+  border-color: transparent;
   background: var(--kv-success-soft);
   color: var(--kv-success);
+  box-shadow: none;
 }
 
 .detail-foot {
   margin-top: 14px;
-  padding: 0 4px;
+  padding: 0 2px;
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 7px;
   flex-wrap: wrap;
   font-size: 11px;
   color: var(--kv-text-faint);

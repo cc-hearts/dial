@@ -6,17 +6,30 @@ import { formatError } from "./utils/clipboard";
 import AuthView from "./components/AuthView.vue";
 import VaultWorkspace from "./components/VaultWorkspace.vue";
 
+const storedTheme = localStorage.getItem("kv-theme");
+const systemQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
+const userOverrodeTheme = ref<boolean>(storedTheme === "dark" || storedTheme === "light");
 const darkMode = ref<boolean>(
-  localStorage.getItem("kv-theme") === "dark" ||
-    (localStorage.getItem("kv-theme") === null &&
-      window.matchMedia?.("(prefers-color-scheme: dark)").matches),
+  storedTheme === "dark" || (storedTheme === null && Boolean(systemQuery?.matches)),
 );
+
+function setDarkMode(val: boolean) {
+  userOverrodeTheme.value = true;
+  darkMode.value = val;
+  localStorage.setItem("kv-theme", val ? "dark" : "light");
+}
+
+function handleSystemThemeChange(e: MediaQueryListEvent) {
+  if (!userOverrodeTheme.value) {
+    darkMode.value = e.matches;
+  }
+}
 
 watch(
   darkMode,
   (isDark) => {
     document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
-    localStorage.setItem("kv-theme", isDark ? "dark" : "light");
+    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
   },
   { immediate: true },
 );
@@ -24,11 +37,22 @@ watch(
 const themeConfig = computed(() => ({
   algorithm: darkMode.value ? theme.darkAlgorithm : theme.defaultAlgorithm,
   token: {
-    colorPrimary: darkMode.value ? "#f3f4f6" : "#111318",
-    colorBgElevated: darkMode.value ? "#15171c" : "#ffffff",
-    colorBgContainer: darkMode.value ? "#15171c" : "#ffffff",
-    colorBorder: darkMode.value ? "rgba(255,255,255,0.1)" : "rgba(15,23,42,0.1)",
-    borderRadius: 9,
+    colorPrimary: darkMode.value ? "#e6e7eb" : "#1c1d21",
+    colorInfo: darkMode.value ? "#7b9bff" : "#3454d1",
+    colorSuccess: darkMode.value ? "#34c788" : "#16794f",
+    colorWarning: darkMode.value ? "#e5a63e" : "#ad6407",
+    colorError: darkMode.value ? "#f0655d" : "#c8322d",
+    colorBgElevated: darkMode.value ? "#232429" : "#ffffff",
+    colorBgContainer: darkMode.value ? "#191a1e" : "#ffffff",
+    colorBorder: darkMode.value ? "rgba(255,255,255,0.11)" : "rgba(0,0,0,0.11)",
+    colorBorderSecondary: darkMode.value ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.06)",
+    colorText: darkMode.value ? "#ededf0" : "#18191c",
+    colorTextSecondary: darkMode.value ? "#b5b7c0" : "#4e5058",
+    colorTextTertiary: darkMode.value ? "#868994" : "#6b6e78",
+    borderRadius: 8,
+    borderRadiusLG: 12,
+    controlHeight: 36,
+    controlHeightLG: 40,
     fontFamily:
       '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", sans-serif',
   },
@@ -101,6 +125,7 @@ function handleLocked(nextState: VaultState) {
 }
 
 onMounted(async () => {
+  systemQuery?.addEventListener?.("change", handleSystemThemeChange);
   await loadState();
   try {
     stopTick = events.totpTick.on(() => {
@@ -114,6 +139,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  systemQuery?.removeEventListener?.("change", handleSystemThemeChange);
   stopTick?.();
   if (fallbackTimer) clearInterval(fallbackTimer);
 });
@@ -124,17 +150,19 @@ onUnmounted(() => {
     <div id="kv-live-region" class="kv-sr-only" role="status" aria-live="polite" />
     <AuthView
       v-if="!vaultState.unlocked"
-      v-model:dark-mode="darkMode"
+      :dark-mode="darkMode"
       :vault-state="vaultState"
+      @update:dark-mode="setDarkMode"
       @authenticated="handleAuthenticated"
       @state-updated="(s: VaultState) => (vaultState = s)"
     />
     <VaultWorkspace
       v-else
-      v-model:dark-mode="darkMode"
+      :dark-mode="darkMode"
       :vault-state="vaultState"
       :items="items"
       :live-totps="liveTotps"
+      @update:dark-mode="setDarkMode"
       @refresh="loadItems"
       @sync="handleSync"
       @locked="handleLocked"

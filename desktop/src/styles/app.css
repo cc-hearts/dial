@@ -1,90 +1,164 @@
+/* ==========================================================================
+   Dial Desktop Design System
+   Subtractive, Flat Matte & Native macOS HIG — Zero Gradients, Zero Glow
+   ========================================================================== */
+
 :root {
-  --kv-canvas: #f2f3f5;
+  color-scheme: light dark;
+
+  /* Neutral Surfaces */
+  --kv-canvas: #eceef2;
+  --kv-window-bg: #eceef2;
   --kv-surface: #ffffff;
-  --kv-surface-subtle: #f7f8fa;
-  --kv-surface-hover: #f0f2f5;
-  --kv-surface-active: #e8ebf0;
-  --kv-border: rgba(15, 23, 42, 0.08);
-  --kv-border-strong: rgba(15, 23, 42, 0.14);
-  --kv-divider: rgba(15, 23, 42, 0.06);
+  --kv-surface-elevated: #ffffff;
+  --kv-surface-subtle: #f6f7f9;
+  --kv-surface-hover: rgba(0, 0, 0, 0.042);
+  --kv-surface-active: rgba(0, 0, 0, 0.065);
+  --kv-chip: rgba(0, 0, 0, 0.045);
 
-  --kv-text: #111318;
-  --kv-text-secondary: #4b5563;
-  --kv-text-muted: #6b7280;
-  --kv-text-faint: #9ca3af;
+  /* Borders & Hairlines */
+  --kv-border: rgba(0, 0, 0, 0.085);
+  --kv-border-strong: rgba(0, 0, 0, 0.16);
+  --kv-divider: rgba(0, 0, 0, 0.065);
+  --kv-card-border: transparent;
 
-  --kv-primary: #111318;
-  --kv-primary-hover: #262933;
+  /* Typography */
+  --kv-text: #18191c;
+  --kv-text-secondary: #4e5058;
+  --kv-text-muted: #6b6e78;
+  --kv-text-faint: #8a8d98;
+
+  /* Primary Button: Solid Matte Ink (No gradients, no glow) */
+  --kv-primary: #1c1d21;
+  --kv-primary-hover: #2d2f36;
   --kv-primary-fg: #ffffff;
 
-  --kv-accent: #2563eb;
-  --kv-accent-soft: rgba(37, 99, 235, 0.09);
-  --kv-success: #059669;
-  --kv-success-soft: rgba(5, 150, 105, 0.1);
-  --kv-warning: #d97706;
-  --kv-warning-soft: rgba(217, 119, 6, 0.12);
-  --kv-danger: #dc2626;
-  --kv-danger-soft: rgba(220, 38, 38, 0.1);
+  /* Quiet Semantic Accents (Used sparingly for focus, links, states) */
+  --kv-accent: #3454d1;
+  --kv-accent-soft: rgba(52, 84, 209, 0.09);
+  --kv-accent-ring: rgba(52, 84, 209, 0.18);
+  --kv-success: #16794f;
+  --kv-success-soft: rgba(22, 121, 79, 0.1);
+  --kv-warning: #ad6407;
+  --kv-warning-soft: rgba(173, 100, 7, 0.11);
+  --kv-danger: #c8322d;
+  --kv-danger-soft: rgba(200, 50, 45, 0.1);
+  --kv-star: #c98a12;
 
-  --kv-pw-digit: #2563eb;
-  --kv-pw-symbol: #d97706;
+  /* Password character classes */
+  --kv-pw-digit: #2b50c7;
+  --kv-pw-symbol: #b5620a;
 
+  /* Scrollbar */
+  --kv-scrollbar-thumb: rgba(0, 0, 0, 0.2);
+  --kv-scrollbar-thumb-hover: rgba(0, 0, 0, 0.34);
+  --kv-scrollbar-track: transparent;
+
+  /* Geometry */
   --kv-radius-xl: 16px;
-  --kv-radius-lg: 12px;
-  --kv-radius-md: 9px;
+  --kv-radius-card: 12px;
+  --kv-radius-lg: 10px;
+  --kv-radius-md: 8px;
   --kv-radius-sm: 6px;
 
+  /* Neutral Compound Elevation (Light) */
   --kv-shadow-card:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 6px 20px -10px rgba(15, 23, 42, 0.09);
+    0 1px 2px rgba(0, 0, 0, 0.055),
+    0 3px 10px rgba(0, 0, 0, 0.03),
+    0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  --kv-shadow-chosen:
+    0 0 0 0.5px rgba(0, 0, 0, 0.065),
+    0 1px 2px rgba(0, 0, 0, 0.06);
+  --kv-shadow-control:
+    0 0.5px 1px rgba(0, 0, 0, 0.08),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
   --kv-shadow-modal:
-    0 2px 6px rgba(15, 23, 42, 0.06),
-    0 24px 48px -12px rgba(15, 23, 42, 0.18);
+    0 2px 6px rgba(0, 0, 0, 0.06),
+    0 20px 44px -10px rgba(0, 0, 0, 0.16),
+    0 0 0 0.5px rgba(0, 0, 0, 0.08);
   --kv-shadow-pill:
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 0 0 0.5px rgba(15, 23, 42, 0.06);
+    0 1px 2px rgba(0, 0, 0, 0.07),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="light"] {
+    --kv-window-bg: rgba(236, 238, 242, 0.8);
+  }
 }
 
 :root[data-theme="dark"] {
-  --kv-canvas: #0c0d10;
-  --kv-surface: #15171c;
-  --kv-surface-subtle: #1b1e25;
-  --kv-surface-hover: #21252e;
-  --kv-surface-active: #272c37;
-  --kv-border: rgba(255, 255, 255, 0.075);
-  --kv-border-strong: rgba(255, 255, 255, 0.14);
-  --kv-divider: rgba(255, 255, 255, 0.06);
+  color-scheme: dark;
 
-  --kv-text: #f3f4f6;
-  --kv-text-secondary: #cbd5e1;
-  --kv-text-muted: #94a3b8;
-  --kv-text-faint: #64748b;
+  --kv-canvas: #141417;
+  --kv-window-bg: #141417;
+  --kv-surface: #1e1f23;
+  --kv-surface-elevated: #25262b;
+  --kv-surface-subtle: #25262b;
+  --kv-surface-hover: rgba(255, 255, 255, 0.055);
+  --kv-surface-active: rgba(255, 255, 255, 0.09);
+  --kv-chip: rgba(255, 255, 255, 0.065);
 
-  --kv-primary: #f3f4f6;
-  --kv-primary-hover: #ffffff;
-  --kv-primary-fg: #0c0d10;
+  --kv-border: rgba(255, 255, 255, 0.085);
+  --kv-border-strong: rgba(255, 255, 255, 0.16);
+  --kv-divider: rgba(255, 255, 255, 0.065);
+  --kv-card-border: rgba(255, 255, 255, 0.085);
 
-  --kv-accent: #60a5fa;
-  --kv-accent-soft: rgba(96, 165, 250, 0.14);
-  --kv-success: #34d399;
-  --kv-success-soft: rgba(52, 211, 153, 0.12);
-  --kv-warning: #fbbf24;
-  --kv-warning-soft: rgba(251, 191, 36, 0.14);
-  --kv-danger: #f87171;
-  --kv-danger-soft: rgba(248, 113, 113, 0.14);
+  --kv-text: #ededf0;
+  --kv-text-secondary: #b5b7c0;
+  --kv-text-muted: #8a8d98;
+  --kv-text-faint: #6c6f7a;
 
-  --kv-pw-digit: #60a5fa;
-  --kv-pw-symbol: #fbbf24;
+  /* Primary Button: Matte Alabaster Ink (Restrained contrast, zero glow) */
+  --kv-primary: #e6e7eb;
+  --kv-primary-hover: #f5f6f8;
+  --kv-primary-fg: #141518;
 
+  --kv-accent: #7b9bff;
+  --kv-accent-soft: rgba(123, 155, 255, 0.14);
+  --kv-accent-ring: rgba(123, 155, 255, 0.24);
+  --kv-success: #34c788;
+  --kv-success-soft: rgba(52, 199, 136, 0.13);
+  --kv-warning: #e5a63e;
+  --kv-warning-soft: rgba(229, 166, 62, 0.14);
+  --kv-danger: #f0655d;
+  --kv-danger-soft: rgba(240, 101, 93, 0.14);
+  --kv-star: #e5b241;
+
+  --kv-pw-digit: #88a7ff;
+  --kv-pw-symbol: #e8b04b;
+
+  --kv-scrollbar-thumb: rgba(255, 255, 255, 0.2);
+  --kv-scrollbar-thumb-hover: rgba(255, 255, 255, 0.34);
+  --kv-scrollbar-track: transparent;
+
+  /* Dark Lit Edge + Neutral Elevation */
   --kv-shadow-card:
-    inset 0 1px 0 rgba(255, 255, 255, 0.055),
-    0 8px 24px -8px rgba(0, 0, 0, 0.55);
-  --kv-shadow-modal:
     inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 24px 64px -12px rgba(0, 0, 0, 0.72);
-  --kv-shadow-pill:
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 6px 18px rgba(0, 0, 0, 0.34);
+  --kv-shadow-chosen:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 1px 3px rgba(0, 0, 0, 0.45);
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  --kv-shadow-control:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.24);
+  --kv-shadow-modal:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 52px rgba(0, 0, 0, 0.6);
+  --kv-shadow-pill:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 1px 2px rgba(0, 0, 0, 0.34);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="dark"] {
+    --kv-window-bg: rgba(20, 20, 23, 0.8);
+  }
 }
 
 *,
@@ -93,7 +167,22 @@
   box-sizing: border-box;
 }
 
-html,
+html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--kv-window-bg);
+  color: var(--kv-text);
+  accent-color: var(--kv-accent);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 body,
 #app {
   margin: 0;
@@ -101,13 +190,12 @@ body,
   height: 100%;
   width: 100%;
   overflow: hidden;
-  background: var(--kv-canvas);
+  background: transparent;
+}
+
+::selection {
+  background: var(--kv-accent-ring);
   color: var(--kv-text);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter",
-    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 .kv-mono {
@@ -127,44 +215,124 @@ body,
   border: 0;
 }
 
-/* Custom crisp scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+:focus-visible {
+  outline: 2px solid var(--kv-accent);
+  outline-offset: 2px;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+input:focus-visible,
+textarea:focus-visible,
+.ant-input:focus-visible,
+.ant-input-affix-wrapper-focused {
+  outline: none;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--kv-border-strong);
-  border-radius: 999px;
+/* Standards-first scrollbar styling with WebKit fallback */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--kv-scrollbar-thumb) var(--kv-scrollbar-track);
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--kv-text-faint);
+@supports not (scrollbar-color: auto) {
+  * {
+    scrollbar-width: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--kv-scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--kv-scrollbar-thumb);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--kv-scrollbar-thumb-hover);
+  }
 }
 
-/* Refined Antdv Next overrides so inputs/buttons/modals match the craft desktop aesthetic */
+/* ==========================================================================
+   Antdv Next Clean Flat Overrides
+   ========================================================================== */
 .ant-btn-primary {
   background: var(--kv-primary) !important;
   color: var(--kv-primary-fg) !important;
-  border-color: transparent !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12) !important;
-  font-weight: 500;
+  border: 1px solid transparent !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+  font-weight: 550 !important;
+  transition: background-color 0.14s ease, opacity 0.14s ease !important;
 }
 
 .ant-btn-primary:hover:not(:disabled) {
   background: var(--kv-primary-hover) !important;
-  opacity: 0.94;
+  color: var(--kv-primary-fg) !important;
+}
+
+.ant-btn-default {
+  background: var(--kv-surface) !important;
+  border-color: var(--kv-border-strong) !important;
+  color: var(--kv-text-secondary) !important;
+  box-shadow: var(--kv-shadow-control) !important;
+}
+
+.ant-btn-default:hover:not(:disabled) {
+  color: var(--kv-text) !important;
+  border-color: var(--kv-text-faint) !important;
+  background: var(--kv-surface-elevated) !important;
+}
+
+.ant-modal-mask {
+  background: rgba(0, 0, 0, 0.24) !important;
+}
+
+:root[data-theme="dark"] .ant-modal-mask {
+  background: rgba(0, 0, 0, 0.48) !important;
 }
 
 .ant-modal .ant-modal-content {
   border-radius: var(--kv-radius-xl) !important;
   border: 1px solid var(--kv-border) !important;
+  background: var(--kv-surface) !important;
   box-shadow: var(--kv-shadow-modal) !important;
-  padding: 22px 24px !important;
+  padding: 20px 22px !important;
+}
+
+.ant-modal .ant-modal-header {
+  background: transparent !important;
+  margin-bottom: 4px !important;
+}
+
+.ant-modal .ant-modal-title {
+  font-size: 15.5px !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.015em;
+  color: var(--kv-text) !important;
+}
+
+.ant-modal .ant-modal-close {
+  top: 16px !important;
+  inset-inline-end: 16px !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 7px !important;
+  color: var(--kv-text-muted) !important;
+}
+
+.ant-modal .ant-modal-close:hover {
+  background: var(--kv-surface-hover) !important;
+  color: var(--kv-text) !important;
+}
+
+.ant-modal .ant-modal-footer {
+  margin-top: 16px !important;
+  padding-top: 14px !important;
+  border-top: 1px solid var(--kv-divider);
 }
 
 .ant-input,
@@ -173,12 +341,38 @@ body,
 .ant-input-number,
 .ant-select-selector {
   border-radius: var(--kv-radius-md) !important;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease !important;
 }
 
-.ant-form-item-label > label {
-  font-size: 12.5px !important;
-  font-weight: 500 !important;
-  color: var(--kv-text-secondary) !important;
+.ant-input:focus,
+.ant-input-affix-wrapper-focused,
+.ant-input-number-focused,
+.ant-select-focused .ant-select-selector {
+  border-color: var(--kv-border-strong) !important;
+  box-shadow: 0 0 0 3px var(--kv-surface-active) !important;
+}
+
+.ant-checkbox-checked .ant-checkbox-inner {
+  background-color: var(--kv-primary) !important;
+  border-color: var(--kv-primary) !important;
+}
+
+.ant-checkbox-checked .ant-checkbox-inner::after {
+  border-color: var(--kv-primary-fg) !important;
+}
+
+.ant-message .ant-message-notice-content {
+  border-radius: 9px !important;
+  border: 1px solid var(--kv-border) !important;
+  box-shadow: var(--kv-shadow-modal) !important;
+  padding: 8px 14px !important;
+  font-size: 13px !important;
+}
+
+.ant-popover .ant-popover-inner {
+  border-radius: 10px !important;
+  border: 1px solid var(--kv-border) !important;
+  box-shadow: var(--kv-shadow-modal) !important;
 }
 
 /* Password syntax highlighting */
@@ -190,6 +384,15 @@ body,
 .kv-pw-symbol {
   color: var(--kv-pw-symbol);
   font-weight: 600;
+}
+
+@media (forced-colors: active) {
+  .panel,
+  .auth-card,
+  .otp-module,
+  .cred-card {
+    border: 1px solid CanvasText !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
