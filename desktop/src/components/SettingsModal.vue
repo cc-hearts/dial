@@ -88,7 +88,7 @@ async function handleExportBackup() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `keyvault-encrypted-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `dial-encrypted-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     message.success("已导出密文快照（不包含任何明文）");
@@ -126,7 +126,7 @@ async function handleExportBackup() {
           <a-input
             v-model:value="serverDraft"
             class="kv-mono"
-            placeholder="https://your-keyvault.vercel.app"
+            placeholder="https://your-dial-api.vercel.app"
           />
           <a-button type="primary" :loading="savingServer" @click="saveServer">检测保存</a-button>
         </div>

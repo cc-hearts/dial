@@ -331,13 +331,14 @@ async function handleLogout() {
       <div class="rail-header">
         <div class="rail-mark">
           <svg width="16" height="16" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-            <rect x="2.5" y="2.5" width="23" height="23" rx="6.5" stroke="currentColor" stroke-width="2" />
-            <circle cx="14" cy="12.5" r="3" stroke="currentColor" stroke-width="2" />
-            <path d="M14 15.5V20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="2" />
+            <circle cx="14" cy="14" r="3.2" stroke="currentColor" stroke-width="2" />
+            <path d="M14 3.5V6.5M14 21.5V24.5M3.5 14H6.5M21.5 14H24.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <path d="M16.3 11.7L19.4 8.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
           </svg>
         </div>
         <div class="rail-identity">
-          <div class="rail-title">KeyVault</div>
+          <div class="rail-title">Dial</div>
           <div class="rail-user" :title="vaultState.email">{{ vaultState.email }}</div>
         </div>
         <button
@@ -519,9 +520,10 @@ async function handleLogout() {
       <div v-if="!selectedItem" class="detail-placeholder">
         <div class="placeholder-glyph">
           <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-            <rect x="2.5" y="2.5" width="23" height="23" rx="6.5" stroke="currentColor" stroke-width="1.6" />
-            <circle cx="14" cy="12.5" r="3" stroke="currentColor" stroke-width="1.6" />
-            <path d="M14 15.5V20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="14" cy="14" r="3.2" stroke="currentColor" stroke-width="1.6" />
+            <path d="M14 3.5V6.2M14 21.8V24.5M3.5 14H6.2M21.8 14H24.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M16.3 11.7L19.4 8.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           </svg>
         </div>
         <h3>选择或新增一条加密凭据</h3>

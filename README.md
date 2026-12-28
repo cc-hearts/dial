@@ -1,67 +1,151 @@
-# KeyVault — 轻量级零知识个人密码 & 动态码（2FA）管理工具
+<div align="center">
 
-基于 **MyGo（Pure Go + 原生 WebView） + Vue 3 + Antdv Next** 构建的桌面端，搭配 **Go + Vercel Serverless + Neon PostgreSQL** 云端密文同步后端。
+# Dial
 
-## 核心特性
+**A lightweight, zero-knowledge personal password & 2FA (TOTP) desktop vault with Web3-style 12-word recovery.**
 
-1. **零知识端到端加密（方案 1：信封加密）**
-   - 客户端本地用 `Argon2id` + `HKDF-SHA256` 从主密码派生出相互隔离的 `AuthHash`（仅用于登录校验）与 `KEK_pwd`（永不离开客户端）。
-   - 随机生成 32 字节数据加密密钥 `DEK`，每条密码与 TOTP 密钥均使用 `AES-256-GCM`（绑定 `userId:itemId` AAD）加密后再上传云端。
-2. **Web3 风格 12 词助记词恢复钥匙（BIP-39）**
-   - 注册时本地生成 12 个英文单词助记词，通过 `HKDF` 派生 `KEK_rec` 和 `RecoveryAuthHash` 封装第二份 `DEK`。
-   - 忘记主密码时，输入 12 词即可在本地解开原 `DEK` 并重设新主密码，**云端所有密码密文无需重加密**。
-3. **正常密码管理 + 动态密码（RFC 6238 TOTP）**
-   - 同一条目内同时管理站点账号、强密码与 30 秒刷新动态验证码。
-   - 支持直接粘贴 `otpauth://totp/...` 二维码链接自动识别并填充。
-   - 内置密码学随机强密码生成器、一键复制与剪贴板定时自动清理、离线缓存解锁与加密备份导出。
+English | [简体中文](./README.zh-CN.md)
+
+</div>
 
 ---
 
-## 目录结构
+## Overview
+
+**Dial** is built for individuals who want a fast, minimal, self-hostable password and authenticator manager without sacrificing cryptographic rigor.
+
+- **Desktop client**: Pure Go + OS native WebView via [MyGo](https://mygo.run), paired with **Vue 3 + Antdv Next**.
+- **Cloud sync backend**: Minimal **Go** API deployable directly to **Vercel Serverless Functions + Neon PostgreSQL** (with automatic zero-config local file storage for development).
+- **Zero-knowledge guarantee**: Master passwords, recovery phrases, and vault entries never leave the client in plaintext. The cloud server stores only authenticated ciphertexts and wrapped keys.
+
+---
+
+## Key Features
+
+- **Unified Password & 2FA (TOTP) Entries** — Manage site logins alongside RFC 6238 time-based one-time passcodes (SHA1 / SHA256 / SHA512, 6 or 8 digits) with a live 30-second countdown dial and one-click copy.
+- **Quick `otpauth://` Import** — Paste standard `otpauth://totp/...` QR URI strings to auto-fill issuer, account, secret, and parameters.
+- **Web3-Style BIP-39 Recovery Key** — Registration generates a 12-word BIP-39 mnemonic (with offline recovery kit export and word-verification check). If you forget your master password, recover your original Data Encryption Key (`DEK`) and set a new master password without re-encrypting your vault.
+- **Built-in Password Generator & Readability** — Cryptographically random password generator (`crypto/rand`), syntax-highlighted password display (letters, digits, and symbols visually distinguished), strength indicator, and automatic clipboard clearing after 20 seconds.
+- **Offline-Resilient & Portable** — Encrypted local cache allows unlocking even when offline, plus one-click encrypted JSON snapshot export.
+- **Keyboard-First Desktop UX** — Light & dark themes, `⌘K` / `Ctrl+K` instant search, `⌘N` / `Ctrl+N` new entry, `#tag` filtering, and favorites.
+
+---
+
+## Zero-Knowledge Architecture
+
+Dial uses **envelope encryption** with domain-separated key derivation:
 
 ```text
-keyvault/
-├── backend/                  # Go 云端后端（支持本地直接运行 & Vercel Serverless + Neon Postgres 部署）
-│   ├── api/index.go          # Vercel Serverless Function 入口
-│   ├── cmd/server/main.go    # 本地独立启动入口 (:8787)
-│   ├── internal/             # HTTP API、HMAC Token、Postgres & 本地文件存储
-│   ├── migrations/001_init.sql
-│   └── vercel.json
-└── desktop/                  # MyGo + Vue 3 + Antdv Next 桌面客户端
-    ├── main.go               # MyGo 窗口与服务绑定
+Master Password ──▶ Argon2id(salt_kdf) ──▶ HKDF-SHA256 ─┬─▶ AuthHash (sent to server, bcrypt-hashed)
+                                                        └─▶ KEK_pwd  (client RAM only) ──▶ Wraps DEK #1
+
+12-Word BIP-39  ──▶ BIP39 Seed         ──▶ HKDF-SHA256 ─┬─▶ RecoveryAuthHash (proves recovery ownership)
+                                                        └─▶ KEK_rec  (client RAM only) ──▶ Wraps DEK #2
+
+Vault Entry (Password + TOTP JSON) ──▶ AES-256-GCM(DEK, random nonce, AAD = userId:itemId) ──▶ Cloud DB
+```
+
+| Layer | Primitive | Notes |
+| :--- | :--- | :--- |
+| Password KDF | `Argon2id` (64 MiB, 3 iters, 1 lane) | Resistant to GPU/ASIC brute force |
+| Key Separation | `HKDF-SHA256` | Prevents server from ever seeing raw master password or KEK |
+| Recovery Key | `BIP-39` (128-bit / 12 English words) | Checksum-validated mnemonic, zero blockchain dependency |
+| Encryption | `AES-256-GCM` | Per-item random 96-bit nonce + `userId:itemId` AAD binding |
+| 2FA Codes | `RFC 6238 TOTP` | Computed 100% offline in Go |
+| Memory Hygiene | `ZeroBytes` on lock | Wipes raw `DEK` and decrypted entries from RAM |
+
+---
+
+## Project Structure
+
+```text
+.
+├── backend/                     # Go cloud sync backend (Vercel Serverless + Neon Postgres)
+│   ├── api/index.go             # Vercel Go Serverless entrypoint
+│   ├── cmd/server/main.go       # Standalone local server (:8787)
+│   ├── internal/
+│   │   ├── app/                 # HTTP handlers, HMAC session tokens, security headers
+│   │   ├── model/               # Zero-knowledge user & ciphertext item schemas
+│   │   └── store/               # PostgreSQL (pgx/v5) & local JSON file fallback
+│   ├── migrations/001_init.sql  # PostgreSQL schema
+│   ├── vercel.json              # Vercel routing config
+│   └── .env.example
+└── desktop/                     # MyGo + Vue 3 + Antdv Next desktop client
+    ├── main.go                  # Native WebView window & Go service bindings
+    ├── mygo.config.ts           # MyGo app & build configuration
     ├── internal/
-    │   ├── crypto/           # Argon2id + HKDF + AES-256-GCM + BIP-39 助记词
-    │   ├── totp/             # RFC 6238 动态密码 & otpauth:// 解析
-    │   ├── syncclient/       # 云端同步 HTTP 客户端
-    │   └── vault/            # 暴露给 Vue 前端的 Vault Service
-    └── src/                  # Vue 3 + TypeScript + antdv-next UI
+    │   ├── crypto/              # Argon2id, HKDF, AES-256-GCM, BIP-39, password generator
+    │   ├── totp/                # RFC 6238 TOTP generator & otpauth:// URI parser
+    │   ├── syncclient/          # Cloud API client
+    │   └── vault/               # Vault service & encrypted local cache
+    └── src/                     # Vue 3 + TypeScript + Antdv Next UI
 ```
 
 ---
 
-## 快速本地运行（零配置）
+## Quick Start (Local Development)
 
-### 1. 启动 Go 云端后端（本地默认自动使用 `./data/keyvault-cloud.json` 持久化）
+### Prerequisites
+
+- **Go** `1.27.3+` (required by MyGo; Go toolchain auto-downloads if needed)
+- **Bun** `1.1+` (for Vite + Vue 3 frontend)
+
+### 1. Start the Go Cloud Backend
+
+Without `DATABASE_URL`, the server automatically persists encrypted data to `./data/dial-cloud.json`:
+
 ```bash
 cd backend
 go run ./cmd/server
-# 启动后监听 http://127.0.0.1:8787
+# Listening on http://127.0.0.1:8787 (store=local-file)
 ```
 
-### 2. 启动 MyGo 桌面客户端
+### 2. Start the Dial Desktop App
+
 ```bash
 cd desktop
+bun install
 bun run dev
+```
+
+MyGo will compile the native desktop app, start Vite with hot reload, and open the **Dial** window automatically.
+
+### 3. Run Tests
+
+```bash
+# Backend tests
+cd backend && go test -v ./...
+
+# Desktop crypto, TOTP, and build checks
+cd desktop && go test -v ./... && bun run build:web
 ```
 
 ---
 
-## 部署后端到 Vercel + Neon PostgreSQL
+## Deploy Backend to Vercel + Neon PostgreSQL
 
-1. 在 [Neon](https://neon.tech)（或 Vercel Storage → Neon）创建一个免费 PostgreSQL 数据库，获取连接串 `DATABASE_URL`（确保带 `?sslmode=require`）。
-2. 将 `backend/` 目录作为 Root Directory 导入 Vercel。
-3. 在 Vercel 项目 Settings → Environment Variables 中配置：
-   - `DATABASE_URL`：`postgres://user:pass@ep-xxx.neon.tech/neondb?sslmode=require`
-   - `TOKEN_SECRET`：一段 32 字节以上的随机密钥（例如 `openssl rand -hex 32`）
-4. 点击 Deploy（后端首次冷启动会自动执行建表 SQL，也可手动运行 `backend/migrations/001_init.sql`）。
-5. 打开 KeyVault 桌面端，在登录页或设置中将 **云端服务器地址** 改为你的 Vercel 域名（如 `https://your-keyvault.vercel.app`）即可跨设备云同步。
+1. Create a free PostgreSQL database on [Neon](https://neon.tech) (or via Vercel Storage) and copy its connection string (`DATABASE_URL`, including `?sslmode=require`).
+2. Import this repository into [Vercel](https://vercel.com) and set **Root Directory** to `backend`.
+3. Add the following **Environment Variables** in Vercel Project Settings:
+   - `DATABASE_URL`: `postgres://user:password@ep-xxx.neon.tech/neondb?sslmode=require`
+   - `TOKEN_SECRET`: A 32+ byte random secret (e.g. `openssl rand -hex 32`)
+   - `ALLOWED_ORIGINS` *(optional)*: Comma-separated allowed origins if accessing from a browser
+4. Deploy. Tables (`users`, `vault_items`) are created automatically on first request (or you can run `backend/migrations/001_init.sql` manually).
+5. In **Dial**, click the cloud node pill on the login screen (or open **Settings**) and point the server URL to `https://<your-project>.vercel.app`.
+
+---
+
+## Building a Standalone Desktop App
+
+```bash
+cd desktop
+bun run build
+```
+
+Packaged binaries (e.g. `.app` / `.dmg` on macOS) are output to `desktop/build/`.
+
+---
+
+## License
+
+MIT

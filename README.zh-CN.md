@@ -1,0 +1,151 @@
+<div align="center">
+
+# Dial
+
+**轻量级、零知识个人密码与动态码（2FA）桌面保险库，支持 Web3 风格 12 词助记词恢复。**
+
+[English](./README.md) | 简体中文
+
+</div>
+
+---
+
+## 简介
+
+**Dial** 面向追求简洁、轻快与数据自主权的个人用户，把日常账号密码与 30 秒动态验证码（TOTP）收进同一个端到端加密保险库。
+
+- **桌面客户端**：基于 [MyGo](https://mygo.run)（Pure Go + 系统原生 WebView）与 **Vue 3 + Antdv Next** 构建，体积轻巧、原生质感。
+- **云端同步后端**：极简 **Go** API，可直接部署到 **Vercel Serverless Functions + Neon PostgreSQL**；本地开发零配置自动使用文件持久化。
+- **真正零知识**：主密码、12 词恢复助记词与所有条目均在本地完成派生与加解密，云端只保存密文和封装后的密钥。
+
+---
+
+## 核心特性
+
+- **密码与动态码（2FA / TOTP）统一管理** — 同一条目内同时管理登录凭据与 RFC 6238 动态验证码（支持 SHA1 / SHA256 / SHA512、6/8 位），提供实时 30 秒环形倒计时与一键复制。
+- **`otpauth://` 一键识别** — 直接粘贴标准 `otpauth://totp/...` 二维码链接，自动填充站点名、账号、Base32 密钥及算法参数。
+- **Web3 风格 BIP-39 恢复钥匙** — 注册时在本地生成 12 个英文单词助记词（支持导出离线应急恢复纸与双词抽查确认）。忘记主密码时，输入 12 词即可本地解封原数据密钥 `DEK` 并重设主密码，**云端密文一条都无需重加密**。
+- **强密码生成与防混淆显示** — 内置 `crypto/rand` 随机强密码生成器、明文彩色字符区分（字母/数字/符号一眼分辨 `0/O` 与 `1/l`）、密码强度评估，以及复制敏感信息后 20 秒自动清空剪贴板。
+- **离线可用 & 加密备份** — 本地保留加密缓存，断网亦可解锁查看密码与计算离线动态码；支持一键导出零明文 JSON 加密快照。
+- **桌面效率交互** — 浅色纸面 / 深空石墨双主题、`⌘K` / `Ctrl+K` 快捷搜索、`⌘N` / `Ctrl+N` 快速新建、`#标签` 聚合筛选与星标收藏。
+
+---
+
+## 零知识加密架构
+
+Dial 采用 **信封加密（Envelope Encryption）+ 分域密钥派生** 模型：
+
+```text
+主密码 ────────▶ Argon2id(salt_kdf) ─▶ HKDF-SHA256 ─┬─▶ AuthHash（发往云端并二次 bcrypt）
+                                                    └─▶ KEK_pwd（仅留本地内存）──▶ 封装 DEK 副本 1
+
+12 词 BIP-39 ──▶ BIP39 Seed         ─▶ HKDF-SHA256 ─┬─▶ RecoveryAuthHash（向云端证明恢复权限）
+                                                    └─▶ KEK_rec（仅留本地内存）──▶ 封装 DEK 副本 2
+
+密码与 TOTP JSON ──▶ AES-256-GCM(DEK, 随机 Nonce, AAD = userId:itemId) ──▶ 云端密文库
+```
+
+| 层级 | 算法 / 标准 | 说明 |
+| :--- | :--- | :--- |
+| 主密码派生 | `Argon2id`（64 MiB、3 轮、1 并发） | 抗 GPU / ASIC 暴力破解 |
+| 密钥隔离 | `HKDF-SHA256` | 云端永远接触不到原始主密码或 KEK |
+| 恢复钥匙 | `BIP-39`（128 位 / 12 个英文单词） | 带校验位、易于抄写，无需区块链依赖 |
+| 数据加密 | `AES-256-GCM` | 每条独立 96 位随机 Nonce + `userId:itemId` AAD 防调包 |
+| 动态密码 | `RFC 6238 TOTP` | 100% 本地 Go 离线计算 |
+| 内存安全 | 锁定时 `ZeroBytes` | 立即擦除内存中的原始 `DEK` 与明文条目 |
+
+---
+
+## 目录结构
+
+```text
+.
+├── backend/                     # Go 云端后端（Vercel Serverless + Neon Postgres）
+│   ├── api/index.go             # Vercel Go Serverless 入口
+│   ├── cmd/server/main.go       # 本地独立启动入口 (:8787)
+│   ├── internal/
+│   │   ├── app/                 # HTTP 路由、HMAC 会话令牌、安全响应头
+│   │   ├── model/               # 零知识用户与密文条目模型
+│   │   └── store/               # PostgreSQL (pgx/v5) 与本地 JSON 文件回退存储
+│   ├── migrations/001_init.sql  # PostgreSQL 建表 SQL
+│   ├── vercel.json              # Vercel 路由配置
+│   └── .env.example
+└── desktop/                     # MyGo + Vue 3 + Antdv Next 桌面客户端
+    ├── main.go                  # 原生 WebView 窗口与 Go 服务绑定
+    ├── mygo.config.ts           # MyGo 应用与打包配置
+    ├── internal/
+    │   ├── crypto/              # Argon2id、HKDF、AES-256-GCM、BIP-39、强密码生成
+    │   ├── totp/                # RFC 6238 动态密码与 otpauth:// 解析
+    │   ├── syncclient/          # 云端同步 HTTP 客户端
+    │   └── vault/               # Vault 核心服务与本地加密缓存
+    └── src/                     # Vue 3 + TypeScript + Antdv Next 前端界面
+```
+
+---
+
+## 快速本地运行
+
+### 环境要求
+
+- **Go** `1.27.3+`（MyGo 要求；若本机版本略低，Go 工具链会自动切换下载）
+- **Bun** `1.1+`（用于 Vite 与 Vue 3 前端构建）
+
+### 1. 启动 Go 云端后端
+
+未设置 `DATABASE_URL` 时，后端会自动把密文持久化到本地 `./data/dial-cloud.json`：
+
+```bash
+cd backend
+go run ./cmd/server
+# 启动后监听 http://127.0.0.1:8787 (store=local-file)
+```
+
+### 2. 启动 Dial 桌面端
+
+```bash
+cd desktop
+bun install
+bun run dev
+```
+
+MyGo 会自动编译原生桌面端、启动 Vite 热更新并弹出 **Dial** 窗口。
+
+### 3. 运行测试与校验
+
+```bash
+# 后端单元测试
+cd backend && go test -v ./...
+
+# 桌面端加密、TOTP 单元测试与前端类型/构建检查
+cd desktop && go test -v ./... && bun run build:web
+```
+
+---
+
+## 部署云端到 Vercel + Neon PostgreSQL
+
+1. 在 [Neon](https://neon.tech)（或 Vercel Storage）创建免费 PostgreSQL 数据库，复制连接串 `DATABASE_URL`（确保包含 `?sslmode=require`）。
+2. 将本仓库导入 [Vercel](https://vercel.com)，并将 **Root Directory** 设置为 `backend`。
+3. 在 Vercel 项目 **Settings → Environment Variables** 中添加：
+   - `DATABASE_URL`：`postgres://user:password@ep-xxx.neon.tech/neondb?sslmode=require`
+   - `TOKEN_SECRET`：32 字节以上随机密钥（可用 `openssl rand -hex 32` 生成）
+   - `ALLOWED_ORIGINS`（可选）：允许跨域访问的来源列表
+4. 点击 **Deploy**。首次请求时会自动建表（也可手动执行 `backend/migrations/001_init.sql`）。
+5. 打开 **Dial** 桌面端，在登录页左下角「切换节点」或「设置」中将云端地址改为 `https://<你的项目>.vercel.app` 即可开启跨设备云同步。
+
+---
+
+## 打包独立桌面应用
+
+```bash
+cd desktop
+bun run build
+```
+
+打包产物（如 macOS 下的 `.app` / `.dmg`）将输出至 `desktop/build/`。
+
+---
+
+## 开源协议
+
+MIT

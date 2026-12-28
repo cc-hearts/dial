@@ -8,14 +8,14 @@ import (
 	"strings"
 	"time"
 
-	"keyvault/backend/internal/app"
+	"dial/backend/internal/app"
 )
 
 func main() {
 	ctx := context.Background()
 	localPath := os.Getenv("LOCAL_STORE_PATH")
 	if localPath == "" {
-		localPath = "./data/keyvault-cloud.json"
+		localPath = "./data/dial-cloud.json"
 	}
 
 	st, err := app.InitStoreFromEnv(ctx, os.Getenv("DATABASE_URL"), localPath)
@@ -38,7 +38,7 @@ func main() {
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
-	log.Printf("KeyVault Go cloud backend listening on http://127.0.0.1:%s (store=%s)", port, st.Mode())
+	log.Printf("Dial Go cloud backend listening on http://127.0.0.1:%s (store=%s)", port, st.Mode())
 	if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatalf("server error: %v", err)
 	}

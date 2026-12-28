@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"keyvault/backend/internal/model"
+	"dial/backend/internal/model"
 )
 
 var (

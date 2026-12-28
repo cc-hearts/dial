@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"keyvault/backend/internal/app"
+	"dial/backend/internal/app"
 )
 
 var (
@@ -19,10 +19,10 @@ var (
 
 func initServer() {
 	ctx := context.Background()
-	st, err := app.InitStoreFromEnv(ctx, os.Getenv("DATABASE_URL"), "/tmp/keyvault-cloud.json")
+	st, err := app.InitStoreFromEnv(ctx, os.Getenv("DATABASE_URL"), "/tmp/dial-cloud.json")
 	if err != nil {
 		initErr = err
-		log.Printf("keyvault backend init failed: %v", err)
+		log.Printf("dial backend init failed: %v", err)
 		return
 	}
 	origins := strings.Split(os.Getenv("ALLOWED_ORIGINS"), ",")

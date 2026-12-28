@@ -14,9 +14,9 @@ import (
 	"sync"
 	"time"
 
-	"keyvault/desktop/internal/crypto"
-	"keyvault/desktop/internal/syncclient"
-	"keyvault/desktop/internal/totp"
+	"dial/desktop/internal/crypto"
+	"dial/desktop/internal/syncclient"
+	"dial/desktop/internal/totp"
 )
 
 const defaultServerURL = "http://127.0.0.1:8787"
@@ -159,7 +159,7 @@ func NewService() *Service {
 	if err != nil {
 		cfgDir = "."
 	}
-	return newServiceWithCachePath(filepath.Join(cfgDir, "KeyVault", "cache.json"))
+	return newServiceWithCachePath(filepath.Join(cfgDir, "Dial", "cache.json"))
 }
 
 func newServiceWithCachePath(cachePath string) *Service {
@@ -915,7 +915,7 @@ func (s *Service) ExportEncryptedBackup() (string, error) {
 		return "", errors.New("no vault loaded")
 	}
 	backup := map[string]any{
-		"format":       "keyvault-encrypted-backup-v1",
+		"format":       "dial-encrypted-backup-v1",
 		"exportedAt":   time.Now().UTC().Format(time.RFC3339),
 		"email":        s.cache.Email,
 		"saltKdf":      s.cache.SaltKDF,

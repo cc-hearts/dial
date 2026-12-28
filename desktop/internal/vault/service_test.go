@@ -8,9 +8,9 @@ import (
 )
 
 func TestLiveBackendZeroKnowledgeAndRecoveryE2E(t *testing.T) {
-	serverURL := os.Getenv("KEYVAULT_TEST_SERVER_URL")
+	serverURL := os.Getenv("DIAL_TEST_SERVER_URL")
 	if serverURL == "" {
-		t.Skip("set KEYVAULT_TEST_SERVER_URL to run live E2E test against Go backend")
+		t.Skip("set DIAL_TEST_SERVER_URL to run live E2E test against Go backend")
 	}
 
 	svc := newServiceWithCachePath(filepath.Join(t.TempDir(), "cache.json"))
@@ -65,7 +65,7 @@ func TestLiveBackendZeroKnowledgeAndRecoveryE2E(t *testing.T) {
 	}
 
 	// Verify cloud storage file does NOT contain plaintext password or TOTP secret
-	if cloudFile := os.Getenv("KEYVAULT_TEST_CLOUD_FILE"); cloudFile != "" {
+	if cloudFile := os.Getenv("DIAL_TEST_CLOUD_FILE"); cloudFile != "" {
 		raw, err := os.ReadFile(cloudFile)
 		if err != nil {
 			t.Fatalf("read cloud store file: %v", err)

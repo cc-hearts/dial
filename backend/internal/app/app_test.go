@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"keyvault/backend/internal/app"
-	"keyvault/backend/internal/model"
-	"keyvault/backend/internal/store"
+	"dial/backend/internal/app"
+	"dial/backend/internal/model"
+	"dial/backend/internal/store"
 )
 
 func TestZeroKnowledgeAuthSyncAndRecoveryFlow(t *testing.T) {

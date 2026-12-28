@@ -105,11 +105,11 @@ func DerivePasswordKeys(masterPassword, saltB64 string, params KDFParams) (*Pass
 	)
 	defer ZeroBytes(masterKey)
 
-	authKey, err := hkdfExpand(masterKey, salt, "keyvault-auth-v1", 32)
+	authKey, err := hkdfExpand(masterKey, salt, "dial-auth-v1", 32)
 	if err != nil {
 		return nil, err
 	}
-	kekPwd, err := hkdfExpand(masterKey, salt, "keyvault-kek-pwd-v1", 32)
+	kekPwd, err := hkdfExpand(masterKey, salt, "dial-kek-pwd-v1", 32)
 	if err != nil {
 		return nil, err
 	}
@@ -132,11 +132,11 @@ func DeriveRecoveryKeys(mnemonic, saltRecB64 string) (*RecoveryDerivedKeys, erro
 	seed := bip39.NewSeed(normalized, "")
 	defer ZeroBytes(seed)
 
-	recAuth, err := hkdfExpand(seed, salt, "keyvault-recovery-auth-v1", 32)
+	recAuth, err := hkdfExpand(seed, salt, "dial-recovery-auth-v1", 32)
 	if err != nil {
 		return nil, err
 	}
-	kekRec, err := hkdfExpand(seed, salt, "keyvault-recovery-kek-v1", 32)
+	kekRec, err := hkdfExpand(seed, salt, "dial-recovery-kek-v1", 32)
 	if err != nil {
 		return nil, err
 	}
@@ -169,7 +169,7 @@ func WrapDEK(dek, kek []byte) (string, error) {
 	if _, err := io.ReadFull(rand.Reader, nonce); err != nil {
 		return "", err
 	}
-	sealed := gcm.Seal(nonce, nonce, dek, []byte("keyvault-dek-wrap-v1"))
+	sealed := gcm.Seal(nonce, nonce, dek, []byte("dial-dek-wrap-v1"))
 	return base64.StdEncoding.EncodeToString(sealed), nil
 }
 
@@ -191,7 +191,7 @@ func UnwrapDEK(wrappedB64 string, kek []byte) ([]byte, error) {
 	if len(raw) <= ns {
 		return nil, errors.New("corrupted wrapped DEK")
 	}
-	plain, err := gcm.Open(nil, raw[:ns], raw[ns:], []byte("keyvault-dek-wrap-v1"))
+	plain, err := gcm.Open(nil, raw[:ns], raw[ns:], []byte("dial-dek-wrap-v1"))
 	if err != nil {
 		return nil, errors.New("decryption failed: incorrect key or phrase")
 	}

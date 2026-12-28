@@ -1,4 +1,4 @@
-module keyvault/backend
+module dial/backend
 
 go 1.24
 

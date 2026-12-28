@@ -1,4 +1,4 @@
--- KeyVault Zero-Knowledge Cloud Schema (PostgreSQL / Neon / Vercel Postgres)
+-- Dial Zero-Knowledge Cloud Schema (PostgreSQL / Neon / Vercel Postgres)
 
 CREATE TABLE IF NOT EXISTS users (
     id                 TEXT PRIMARY KEY,

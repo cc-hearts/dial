@@ -6,7 +6,7 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"keyvault/desktop/internal/vault"
+	"dial/desktop/internal/vault"
 )
 
 // TotpTick notifies the WebView frontend every second to refresh 30s TOTP countdowns.
@@ -18,13 +18,13 @@ func main() {
 
 	mygo.App.WhenReady(func() {
 		win := mygo.NewWindow(mygo.WindowOptions{
-			Title:           "KeyVault — Zero-Knowledge Password & 2FA Manager",
+			Title:           "Dial",
 			Width:           1120,
 			Height:          740,
 			MinWidth:        820,
 			MinHeight:       560,
 			BackgroundColor: "light-dark(#eceef4, #141418)",
-			StateKey:        "keyvault-main",
+			StateKey:        "dial-main",
 			URL:             "/",
 		})
 

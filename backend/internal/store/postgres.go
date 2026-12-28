@@ -12,7 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"keyvault/backend/internal/model"
+	"dial/backend/internal/model"
 )
 
 const schemaSQL = `

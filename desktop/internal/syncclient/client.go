@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"keyvault/desktop/internal/crypto"
+	"dial/desktop/internal/crypto"
 )
 
 type Client struct {

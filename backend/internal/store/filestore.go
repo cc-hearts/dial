@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"keyvault/backend/internal/model"
+	"dial/backend/internal/model"
 )
 
 type fileState struct {

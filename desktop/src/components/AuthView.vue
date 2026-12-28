@@ -166,7 +166,7 @@ async function copyMnemonicNow() {
 
 function downloadRecoveryCard() {
   const content = [
-    "KeyVault Recovery Kit (BIP-39 12-Word Key)",
+    "Dial Recovery Kit (BIP-39 12-Word Key)",
     "==========================================",
     `Account:   ${registerForm.email.trim()}`,
     `Created:   ${new Date().toISOString()}`,
@@ -181,7 +181,7 @@ function downloadRecoveryCard() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `keyvault-recovery-kit-${registerForm.email.split("@")[0] || "vault"}.txt`;
+  a.download = `dial-recovery-kit-${registerForm.email.split("@")[0] || "vault"}.txt`;
   a.click();
   URL.revokeObjectURL(url);
   message.success("已保存应急恢复文件");
@@ -271,13 +271,14 @@ async function handleRecover() {
         <div class="brand-top">
           <div class="vault-mark">
             <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-              <rect x="2" y="2" width="24" height="24" rx="7" stroke="currentColor" stroke-width="1.75" />
-              <circle cx="14" cy="12.5" r="3" stroke="currentColor" stroke-width="1.75" />
-              <path d="M14 15.5V20" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              <circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="1.75" />
+              <circle cx="14" cy="14" r="3.2" stroke="currentColor" stroke-width="1.75" />
+              <path d="M14 3.5V6.2M14 21.8V24.5M3.5 14H6.2M21.8 14H24.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              <path d="M16.3 11.7L19.4 8.6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
             </svg>
           </div>
           <div class="brand-heading">
-            <span class="brand-name">KeyVault</span>
+            <span class="brand-name">Dial</span>
             <span class="brand-ver kv-mono">v0.1</span>
           </div>
           <p class="brand-copy">

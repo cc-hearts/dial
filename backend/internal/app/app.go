@@ -14,8 +14,8 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"keyvault/backend/internal/model"
-	"keyvault/backend/internal/store"
+	"dial/backend/internal/model"
+	"dial/backend/internal/store"
 )
 
 const (
@@ -32,7 +32,7 @@ type Server struct {
 
 func NewServer(st store.Store, tokenSecret string, allowedOrigins []string) *Server {
 	if tokenSecret == "" {
-		tokenSecret = "keyvault-local-dev-secret-change-in-production"
+		tokenSecret = "dial-local-dev-secret-change-in-production"
 	}
 	originSet := make(map[string]struct{}, len(allowedOrigins))
 	for _, o := range allowedOrigins {
