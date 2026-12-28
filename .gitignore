@@ -1,0 +1,15 @@
+.DS_Store
+*.log
+
+# Backend local dev storage & secrets
+backend/data/
+backend/.env
+backend/.env.local
+.vercel/
+
+# Desktop build outputs & dependencies
+desktop/node_modules/
+desktop/dist/
+desktop/build/
+desktop/.mygo/
+desktop/mygo_windows_*.syso

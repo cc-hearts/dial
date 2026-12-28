@@ -1,0 +1,45 @@
+package main
+
+import (
+	"log"
+	"time"
+
+	"github.com/egoist/mygo"
+
+	"keyvault/desktop/internal/vault"
+)
+
+// TotpTick notifies the WebView frontend every second to refresh 30s TOTP countdowns.
+var TotpTick = mygo.NewEvent[int64]("totpTick")
+
+func main() {
+	vaultSvc := vault.NewService()
+	mygo.Bind(vaultSvc)
+
+	mygo.App.WhenReady(func() {
+		win := mygo.NewWindow(mygo.WindowOptions{
+			Title:           "KeyVault — Zero-Knowledge Password & 2FA Manager",
+			Width:           1120,
+			Height:          740,
+			MinWidth:        820,
+			MinHeight:       560,
+			BackgroundColor: "light-dark(#eceef4, #141418)",
+			StateKey:        "keyvault-main",
+			URL:             "/",
+		})
+
+		go func() {
+			ticker := time.NewTicker(time.Second)
+			defer ticker.Stop()
+			for t := range ticker.C {
+				if TotpTick.Emit(win, t.Unix()) != nil {
+					return
+				}
+			}
+		}()
+	})
+
+	if err := mygo.App.Run(); err != nil {
+		log.Fatal(err)
+	}
+}
