@@ -209,7 +209,7 @@ func (s *Service) GetState() VaultState {
 	offlineCached := s.cache.EncDEKPwd != ""
 	s.mu.RUnlock()
 
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
 	health, err := s.client.Health(ctx)
 	online := err == nil && health != nil && health.Status == "ok"

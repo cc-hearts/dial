@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -161,6 +162,7 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 			writeErr(w, http.StatusConflict, "account already exists")
 			return
 		}
+		log.Printf("create user failed: %v", err)
 		writeErr(w, http.StatusInternalServerError, "failed to create user")
 		return
 	}
@@ -297,6 +299,7 @@ func (s *Server) handleRecoverComplete(w http.ResponseWriter, r *http.Request) {
 	}
 	now := time.Now().UnixMilli()
 	if err := s.store.UpdatePasswordAuth(r.Context(), u.ID, string(newAuthStored), req.NewSaltKDF, req.NewKDFParams, req.NewEncDEKPwd, now); err != nil {
+		log.Printf("recover update password auth failed: %v", err)
 		writeErr(w, http.StatusInternalServerError, "failed to update password wrapper")
 		return
 	}
@@ -344,6 +347,7 @@ func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request, cl
 		return
 	}
 	if err := s.store.UpdatePasswordAuth(r.Context(), u.ID, string(newAuthStored), req.NewSaltKDF, req.NewKDFParams, req.NewEncDEKPwd, time.Now().UnixMilli()); err != nil {
+		log.Printf("change password update auth failed: %v", err)
 		writeErr(w, http.StatusInternalServerError, "failed to update password")
 		return
 	}
@@ -388,6 +392,7 @@ func (s *Server) handleSyncItems(w http.ResponseWriter, r *http.Request, claims 
 	}
 	res, err := s.store.SyncItems(r.Context(), claims.UserID, req.Items)
 	if err != nil {
+		log.Printf("sync vault items failed: %v", err)
 		writeErr(w, http.StatusInternalServerError, "failed to sync vault items")
 		return
 	}

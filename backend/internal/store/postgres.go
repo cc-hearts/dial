@@ -74,8 +74,16 @@ func NewPostgresStore(ctx context.Context, databaseURL string) (*PostgresStore, 
 func (s *PostgresStore) Mode() string { return "postgres" }
 func (s *PostgresStore) Close()       { s.pool.Close() }
 
+func marshalKDFParamsJSON(params model.KDFParams) (string, error) {
+	raw, err := json.Marshal(params)
+	if err != nil {
+		return "", err
+	}
+	return string(raw), nil
+}
+
 func (s *PostgresStore) CreateUser(ctx context.Context, user *model.User) error {
-	paramsJSON, err := json.Marshal(user.KDFParams)
+	paramsJSON, err := marshalKDFParamsJSON(user.KDFParams)
 	if err != nil {
 		return err
 	}
@@ -149,7 +157,7 @@ func (s *PostgresStore) scanUser(row pgx.Row) (*model.User, error) {
 }
 
 func (s *PostgresStore) UpdatePasswordAuth(ctx context.Context, userID, authHashStored, saltKDF string, kdfParams model.KDFParams, encDEKPwd string, updatedAt int64) error {
-	paramsJSON, err := json.Marshal(kdfParams)
+	paramsJSON, err := marshalKDFParamsJSON(kdfParams)
 	if err != nil {
 		return err
 	}
