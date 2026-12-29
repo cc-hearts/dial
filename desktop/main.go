@@ -6,6 +6,7 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"dial/desktop/internal/export"
 	"dial/desktop/internal/vault"
 )
 
@@ -15,6 +16,7 @@ var TotpTick = mygo.NewEvent[int64]("totpTick")
 func main() {
 	vaultSvc := vault.NewService()
 	mygo.Bind(vaultSvc)
+	mygo.Bind(&export.FileExport{})
 
 	mygo.App.WhenReady(func() {
 		win := mygo.NewWindow(mygo.WindowOptions{

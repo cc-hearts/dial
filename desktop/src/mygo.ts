@@ -142,6 +142,15 @@ export const Service = {
   syncNow: bind<[], VaultState>("Service.SyncNow", () => []),
 } as const;
 
+/** FileExport saves user exports through the native save dialog. */
+export const FileExport = {
+  /**
+   * SaveText asks where to save content and writes it there. It returns the
+   * chosen path, or "" when the user cancels the dialog.
+   */
+  saveText: bind<[string, string, string, string[]], string>("FileExport.SaveText", (content: string, defaultName: string, filterName: string, extensions: string[]) => [content, defaultName, filterName, extensions]),
+} as const;
+
 // ---- Events ----
 
 /** Events sent by the Go side. Subscribe with `events.name.on(listener)`. */

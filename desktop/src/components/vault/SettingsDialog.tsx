@@ -12,6 +12,7 @@ import {
 
 import { Service, type VaultState } from "@/mygo";
 import { formatError } from "@/utils/clipboard";
+import { saveTextFile } from "@/utils/saveFile";
 import { cn } from "@/lib/utils";
 import { PasswordInput } from "@/components/PasswordInput";
 import { StrengthBars } from "@/components/StrengthBars";
@@ -136,6 +137,7 @@ export function SettingsDialog({
   const [serverDraft, setServerDraft] = useState(vaultState.serverUrl);
   const [savingServer, setSavingServer] = useState(false);
   const [changingPwd, setChangingPwd] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [pwdCurrent, setPwdCurrent] = useState("");
   const [pwdNext, setPwdNext] = useState("");
   const [pwdConfirm, setPwdConfirm] = useState("");
@@ -192,18 +194,25 @@ export function SettingsDialog({
   }
 
   async function handleExportBackup() {
+    setExporting(true);
     try {
       const json = await Service.exportEncryptedBackup();
-      const blob = new Blob([json], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `dial-encrypted-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      toast.success("已导出密文快照（不包含任何明文）");
+      const path = await saveTextFile({
+        content: json,
+        defaultName: `dial-encrypted-backup-${new Date().toISOString().slice(0, 10)}.json`,
+        filterName: "JSON",
+        extensions: ["json"],
+        mimeType: "application/json;charset=utf-8",
+      });
+      if (path) {
+        toast.success("已导出密文快照（不包含任何明文）", {
+          description: path,
+        });
+      }
     } catch (err) {
       toast.error(formatError(err));
+    } finally {
+      setExporting(false);
     }
   }
 
@@ -440,9 +449,14 @@ export function SettingsDialog({
                   type="button"
                   variant="outline"
                   className="shrink-0 bg-background"
+                  disabled={exporting}
                   onClick={() => void handleExportBackup()}
                 >
-                  <DownloadIcon className="size-3.5" />
+                  {exporting ? (
+                    <Loader2Icon className="size-3.5 animate-spin" />
+                  ) : (
+                    <DownloadIcon className="size-3.5" />
+                  )}
                   导出 JSON
                 </Button>
               </div>

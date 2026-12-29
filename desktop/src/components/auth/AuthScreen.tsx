@@ -18,6 +18,7 @@ import {
 
 import { Service, type VaultState } from "@/mygo";
 import { copySecret, formatError } from "@/utils/clipboard";
+import { saveTextFile } from "@/utils/saveFile";
 import { BrandLogo } from "@/components/BrandLogo";
 import { AuthShader } from "@/components/auth/AuthShader";
 import { PasswordInput } from "@/components/PasswordInput";
@@ -69,6 +70,7 @@ export function AuthScreen({
   );
   const [nodePopoverOpen, setNodePopoverOpen] = useState(false);
   const [copiedMnemonic, setCopiedMnemonic] = useState(false);
+  const [exportingCard, setExportingCard] = useState(false);
 
   useEffect(() => {
     if (vaultState.serverUrl) setServerUrlDraft(vaultState.serverUrl);
@@ -200,29 +202,38 @@ export function AuthScreen({
     }
   }
 
-  function downloadRecoveryCard() {
-    const content = [
-      "Dial Recovery Kit (BIP-39 12-Word Key)",
-      "==========================================",
-      `Account:   ${regEmail.trim()}`,
-      `Created:   ${new Date().toISOString()}`,
-      "",
-      mnemonicWords
-        .map((w, idx) => `${String(idx + 1).padStart(2, "0")}. ${w}`)
-        .join("\n"),
-      "",
-      "Keep this key offline. Your vault uses zero-knowledge encryption;",
-      "these 12 words are the sole key to recover your DEK if you forget your master password.",
-    ].join("\n");
+  async function downloadRecoveryCard() {
+    setExportingCard(true);
+    try {
+      const content = [
+        "Dial Recovery Kit (BIP-39 12-Word Key)",
+        "==========================================",
+        `Account:   ${regEmail.trim()}`,
+        `Created:   ${new Date().toISOString()}`,
+        "",
+        mnemonicWords
+          .map((w, idx) => `${String(idx + 1).padStart(2, "0")}. ${w}`)
+          .join("\n"),
+        "",
+        "Keep this key offline. Your vault uses zero-knowledge encryption;",
+        "these 12 words are the sole key to recover your DEK if you forget your master password.",
+      ].join("\n");
 
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `dial-recovery-kit-${regEmail.split("@")[0] || "vault"}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("已保存应急恢复文件");
+      const path = await saveTextFile({
+        content,
+        defaultName: `dial-recovery-kit-${regEmail.split("@")[0] || "vault"}.txt`,
+        filterName: "文本文件",
+        extensions: ["txt"],
+        mimeType: "text/plain;charset=utf-8",
+      });
+      if (path) {
+        toast.success("已保存应急恢复文件", { description: path });
+      }
+    } catch (err) {
+      toast.error(formatError(err));
+    } finally {
+      setExportingCard(false);
+    }
   }
 
   function proceedToMnemonicVerify() {
@@ -718,9 +729,14 @@ export function AuthScreen({
                           variant="outline"
                           size="sm"
                           className="bg-background"
-                          onClick={downloadRecoveryCard}
+                          disabled={exportingCard}
+                          onClick={() => void downloadRecoveryCard()}
                         >
-                          <DownloadIcon className="size-3.5" />
+                          {exportingCard ? (
+                            <Loader2Icon className="size-3.5 animate-spin" />
+                          ) : (
+                            <DownloadIcon className="size-3.5" />
+                          )}
                           导出恢复卡
                         </Button>
                       </div>
