@@ -11,7 +11,6 @@ import {
   RefreshCwIcon,
   ShieldCheckIcon,
   StarIcon,
-  TagsIcon,
 } from "lucide-react";
 
 import { Service, type PasswordOptions, type VaultItemView } from "@/mygo";
@@ -115,7 +114,7 @@ export function ItemFormDialog({
   useEffect(() => {
     if (!open) return;
     setOtpUriInput("");
-    setShowGenerator(!editingItem);
+    setShowGenerator(false);
     if (editingItem) {
       setForm({
         id: editingItem.id,
@@ -232,20 +231,20 @@ export function ItemFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="flex max-h-[calc(100vh-40px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[600px]"
+        className="flex max-h-[calc(100vh-16px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[640px]"
         aria-describedby={undefined}
       >
-        <div className="px-6 pt-5 pb-4 pr-14">
+        <div className="px-5 pt-3 pb-2.5 pr-12">
           <DialogHeader className="flex-row items-center gap-3 space-y-0">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
               {form.id ? (
-                <KeyRoundIcon className="size-[18px]" />
+                <KeyRoundIcon className="size-4" />
               ) : (
-                <PlusIcon className="size-5" />
+                <PlusIcon className="size-[18px]" />
               )}
             </div>
-            <div className="space-y-1 text-left">
-              <DialogTitle className="text-[16px]">
+            <div className="space-y-0.5 text-left">
+              <DialogTitle className="text-[15px]">
                 {editingItem ? "编辑凭据" : "新建凭据"}
               </DialogTitle>
               <DialogDescription className="text-[11.5px]">
@@ -259,9 +258,9 @@ export function ItemFormDialog({
           onSubmit={(e) => void handleSubmit(e)}
           className="flex min-h-0 flex-1 flex-col"
         >
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pb-5">
+          <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-5 pb-3">
             {/* Section 1 */}
-            <section className="space-y-3.5 rounded-xl border bg-muted/30 p-4">
+            <section className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs font-semibold">
                   <KeyRoundIcon className="size-3.5 text-brand" />
@@ -271,7 +270,7 @@ export function ItemFormDialog({
                   type="button"
                   onClick={() => update("favorite", !form.favorite)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer",
+                    "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer",
                     form.favorite
                       ? "border-[var(--star)]/30 bg-[var(--warning-soft)] text-[var(--star)]"
                       : "bg-background text-muted-foreground hover:text-foreground",
@@ -288,138 +287,137 @@ export function ItemFormDialog({
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="if-title">
+                <div className="space-y-1">
+                  <Label htmlFor="if-title" className="gap-0.5">
                     名称<span className="text-destructive">*</span>
                   </Label>
                   <Input
                     id="if-title"
                     placeholder="如 GitHub、AWS、邮箱"
-                    className="h-10 bg-background"
+                    className="h-9 bg-background"
                     value={form.title}
                     onChange={(e) => update("title", e.target.value)}
                   />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <Label htmlFor="if-url">网站地址</Label>
                   <Input
                     id="if-url"
                     placeholder="https://github.com"
-                    className="h-10 bg-background"
+                    className="h-9 bg-background"
                     value={form.url}
                     onChange={(e) => update("url", e.target.value)}
                   />
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="if-username">用户名 / 邮箱</Label>
-                <Input
-                  id="if-username"
-                  placeholder="name@example.com"
-                  className="h-10 bg-background"
-                  value={form.username}
-                  onChange={(e) => update("username", e.target.value)}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="if-password" className="gap-2">
-                    登录密码
-                    {form.password && (
-                      <span
-                        className="text-[11px] font-semibold"
-                        style={{ color: pwStrength.color }}
-                      >
-                        {pwStrength.label}
-                      </span>
-                    )}
-                  </Label>
-                  <button
-                    type="button"
-                    onClick={() => setShowGenerator((s) => !s)}
-                    className="text-xs text-brand hover:underline cursor-pointer"
-                  >
-                    {showGenerator ? "收起生成规则" : "自定义生成规则"}
-                  </button>
-                </div>
-                <div className="flex items-center gap-2">
-                  <PasswordInput
-                    id="if-password"
-                    className="flex-1"
-                    inputSize="lg"
-                    placeholder="输入密码，或点击右侧随机生成"
-                    value={form.password}
-                    onChange={(e) => update("password", e.target.value)}
+              <div className="grid grid-cols-12 items-start gap-3">
+                <div className="col-span-5 space-y-1.5">
+                  <Label htmlFor="if-username">用户名 / 邮箱</Label>
+                  <Input
+                    id="if-username"
+                    placeholder="name@example.com"
+                    className="h-9 bg-background"
+                    value={form.username}
+                    onChange={(e) => update("username", e.target.value)}
                   />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="h-10 shrink-0 bg-background"
-                    onClick={() => void generateWith(genOpts)}
-                  >
-                    <RefreshCwIcon className="size-3.5" />
-                    生成
-                  </Button>
                 </div>
-                <StrengthBars password={form.password} mediumMinLength={14} />
 
-                {showGenerator && (
-                  <div className="space-y-3 rounded-xl border bg-background p-3.5">
-                    <div className="flex items-center gap-3">
-                      <span className="shrink-0 text-xs font-medium text-muted-foreground">
-                        密码长度
-                      </span>
-                      <Slider
-                        value={[genOpts.length]}
-                        min={10}
-                        max={48}
-                        step={1}
-                        onValueChange={([v]) => {
-                          if (typeof v !== "number") return;
-                          const next = { ...genOpts, length: v };
-                          setGenOpts(next);
-                          void generateWith(next);
-                        }}
-                        className="flex-1"
-                        aria-label="密码长度"
-                      />
-                      <span className="font-num w-12 rounded-md bg-brand-soft py-0.5 text-center text-[11px] font-semibold text-brand">
-                        {genOpts.length} 位
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-4 gap-2">
-                      {(
-                        [
-                          ["upper", "A-Z"],
-                          ["lower", "a-z"],
-                          ["digits", "0-9"],
-                          ["symbols", "!@#"],
-                        ] as const
-                      ).map(([key, label]) => (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => toggleGenFlag(key)}
-                          className={cn(
-                            "font-num flex items-center justify-center gap-1.5 rounded-lg border py-1.5 text-xs font-medium transition-colors cursor-pointer",
-                            genOpts[key]
-                              ? "border-foreground/25 bg-accent text-foreground shadow-xs"
-                              : "bg-background text-muted-foreground hover:text-foreground",
-                          )}
+                <div className="col-span-7 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="if-password" className="gap-1.5">
+                      登录密码
+                      {form.password && (
+                        <span
+                          className="text-[11px] font-semibold"
+                          style={{ color: pwStrength.color }}
                         >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
+                          {pwStrength.label}
+                        </span>
+                      )}
+                    </Label>
+                    <button
+                      type="button"
+                      onClick={() => setShowGenerator((s) => !s)}
+                      className="text-[11.5px] text-brand hover:underline cursor-pointer"
+                    >
+                      {showGenerator ? "收起生成规则" : "自定义生成规则"}
+                    </button>
                   </div>
-                )}
+                  <div className="flex items-center gap-2">
+                    <PasswordInput
+                      id="if-password"
+                      className="flex-1"
+                      placeholder="输入或生成密码"
+                      value={form.password}
+                      onChange={(e) => update("password", e.target.value)}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-9 shrink-0 bg-background"
+                      onClick={() => void generateWith(genOpts)}
+                    >
+                      <RefreshCwIcon className="size-3.5" />
+                      生成
+                    </Button>
+                  </div>
+                  <StrengthBars password={form.password} mediumMinLength={14} />
+                </div>
               </div>
+
+              {showGenerator && (
+                <div className="flex items-center gap-3 rounded-lg border bg-muted/30 px-3 py-1.5">
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    密码长度
+                  </span>
+                  <Slider
+                    value={[genOpts.length]}
+                    min={10}
+                    max={48}
+                    step={1}
+                    onValueChange={([v]) => {
+                      if (typeof v !== "number") return;
+                      const next = { ...genOpts, length: v };
+                      setGenOpts(next);
+                      void generateWith(next);
+                    }}
+                    className="min-w-16 flex-1"
+                    aria-label="密码长度"
+                  />
+                  <span className="font-num w-11 shrink-0 rounded-md bg-brand-soft py-0.5 text-center text-[11px] font-semibold text-brand">
+                    {genOpts.length} 位
+                  </span>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {(
+                      [
+                        ["upper", "A-Z"],
+                        ["lower", "a-z"],
+                        ["digits", "0-9"],
+                        ["symbols", "!@#"],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => toggleGenFlag(key)}
+                        className={cn(
+                          "font-num flex h-7 items-center justify-center rounded-md border px-2 text-[11px] font-medium transition-colors cursor-pointer",
+                          genOpts[key]
+                            ? "border-foreground/25 bg-accent text-foreground shadow-xs"
+                            : "bg-background text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </section>
 
             {/* Section 2 */}
-            <section className="space-y-3.5 rounded-xl border bg-muted/30 p-4">
+            <section className="space-y-2.5 border-t pt-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs font-semibold">
                   <ShieldCheckIcon className="size-3.5 text-brand" />
@@ -437,13 +435,13 @@ export function ItemFormDialog({
                 )}
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <Label htmlFor="if-otpuri">粘贴 otpauth:// 链接快速识别</Label>
                 <div className="flex gap-2">
                   <Input
                     id="if-otpuri"
                     placeholder="otpauth://totp/GitHub:user?secret=..."
-                    className="font-num h-10 bg-background text-xs"
+                    className="font-num h-9 bg-background text-xs"
                     value={otpUriInput}
                     onChange={(e) => setOtpUriInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -456,7 +454,7 @@ export function ItemFormDialog({
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-10 shrink-0 bg-background"
+                    className="h-9 shrink-0 bg-background"
                     onClick={() => void handleParseOtpUri()}
                   >
                     <QrCodeIcon className="size-4" />
@@ -465,27 +463,26 @@ export function ItemFormDialog({
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="if-secret">Base32 密钥</Label>
-                <Input
-                  id="if-secret"
-                  placeholder="例如：JBSWY3DPEHPK3PXP"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  className="font-num h-10 bg-background text-[13px] tracking-wide"
-                  value={form.totpSecret}
-                  onChange={(e) => update("totpSecret", e.target.value)}
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div className="space-y-1.5">
+              <div className="grid grid-cols-12 items-start gap-3">
+                <div className="col-span-5 space-y-1.5">
+                  <Label htmlFor="if-secret">Base32 密钥</Label>
+                  <Input
+                    id="if-secret"
+                    placeholder="例如：JBSWY3DPEHPK3PXP"
+                    autoCapitalize="characters"
+                    spellCheck={false}
+                    className="font-num h-9 bg-background text-xs tracking-wide"
+                    value={form.totpSecret}
+                    onChange={(e) => update("totpSecret", e.target.value)}
+                  />
+                </div>
+                <div className="col-span-2 space-y-1.5">
                   <Label>位数</Label>
                   <Select
                     value={String(form.totpDigits)}
                     onValueChange={(v) => update("totpDigits", Number(v))}
                   >
-                    <SelectTrigger className="h-10 w-full bg-background">
+                    <SelectTrigger className="w-full bg-background">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -494,14 +491,14 @@ export function ItemFormDialog({
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-1.5">
+                <div className="col-span-2 space-y-1.5">
                   <Label htmlFor="if-period">周期（秒）</Label>
                   <Input
                     id="if-period"
                     type="number"
                     min={5}
                     max={600}
-                    className="font-num h-10 bg-background"
+                    className="font-num h-9 bg-background"
                     value={form.totpPeriod}
                     onChange={(e) =>
                       update(
@@ -511,13 +508,13 @@ export function ItemFormDialog({
                     }
                   />
                 </div>
-                <div className="space-y-1.5">
+                <div className="col-span-3 space-y-1.5">
                   <Label>算法</Label>
                   <Select
                     value={form.totpAlgorithm}
                     onValueChange={(v) => update("totpAlgorithm", v)}
                   >
-                    <SelectTrigger className="h-10 w-full bg-background">
+                    <SelectTrigger className="w-full bg-background">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -531,22 +528,18 @@ export function ItemFormDialog({
             </section>
 
             {/* Section 3 */}
-            <section className="space-y-3.5 rounded-xl border bg-muted/30 p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold">
-                <TagsIcon className="size-3.5 text-brand" />
-                标签与备注
-              </div>
-              <div className="space-y-1.5">
+            <section className="grid grid-cols-12 items-start gap-3 border-t pt-2.5">
+              <div className="col-span-5 space-y-1.5">
                 <Label htmlFor="if-tags">标签（逗号分隔）</Label>
                 <Input
                   id="if-tags"
                   placeholder="工作, 服务器, 常用"
-                  className="h-10 bg-background"
+                  className="h-9 bg-background"
                   value={form.tagsText}
                   onChange={(e) => update("tagsText", e.target.value)}
                 />
                 {parsedTags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-1">
+                  <div className="flex flex-wrap gap-1 pt-0.5">
                     {parsedTags.map((tag) => (
                       <Badge
                         key={tag}
@@ -560,13 +553,13 @@ export function ItemFormDialog({
                   </div>
                 )}
               </div>
-              <div className="space-y-1.5">
+              <div className="col-span-7 space-y-1.5">
                 <Label htmlFor="if-notes">安全备注</Label>
                 <Textarea
                   id="if-notes"
-                  rows={3}
+                  rows={2}
                   placeholder="密保问题、恢复码或其他说明（将一并加密保存）"
-                  className="field-sizing-fixed resize-none bg-background text-[13px] leading-relaxed"
+                  className="field-sizing-fixed h-[42px] min-h-0 resize-none bg-background px-3 py-1 text-xs leading-4"
                   value={form.notes}
                   onChange={(e) => update("notes", e.target.value)}
                 />
@@ -574,7 +567,7 @@ export function ItemFormDialog({
             </section>
           </div>
 
-          <div className="flex shrink-0 items-center justify-between border-t bg-popover px-6 py-3.5">
+          <div className="flex shrink-0 items-center justify-between border-t bg-popover px-5 py-2">
             <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
               <LockIcon className="size-3" />
               本地加密 · 零知识同步
