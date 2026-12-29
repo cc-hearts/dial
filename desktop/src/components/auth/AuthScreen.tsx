@@ -19,6 +19,7 @@ import {
 import { Service, type VaultState } from "@/mygo";
 import { copySecret, formatError } from "@/utils/clipboard";
 import { BrandLogo } from "@/components/BrandLogo";
+import { AuthShader } from "@/components/auth/AuthShader";
 import { PasswordInput } from "@/components/PasswordInput";
 import { StrengthBars } from "@/components/StrengthBars";
 import { Button } from "@/components/ui/button";
@@ -332,14 +333,7 @@ export function AuthScreen({
   })();
 
   return (
-    <div
-      className="app-drag relative flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground select-none"
-      style={{
-        backgroundImage: darkMode
-          ? "radial-gradient(60% 55% at 18% 12%, rgba(99,102,241,0.12) 0%, transparent 70%), radial-gradient(50% 50% at 88% 88%, rgba(139,92,246,0.09) 0%, transparent 70%)"
-          : "radial-gradient(60% 55% at 18% 12%, rgba(99,102,241,0.08) 0%, transparent 70%), radial-gradient(50% 50% at 88% 88%, rgba(139,92,246,0.07) 0%, transparent 70%)",
-      }}
-    >
+    <div className="app-drag relative flex h-screen w-screen flex-col overflow-hidden bg-[#eae9e5] text-foreground select-none dark:bg-[#131315]">
       {/* Window chrome */}
       <header className="app-drag flex h-[max(46px,var(--mygo-titlebar-height,42px))] shrink-0 items-center justify-between pr-4">
         <div
@@ -377,7 +371,7 @@ export function AuthScreen({
       <main className="app-no-drag relative z-10 flex min-h-0 flex-1 items-center justify-center px-7 pb-7 pt-2">
         <div
           className={cn(
-            "grid w-full max-h-full overflow-hidden rounded-[22px] border bg-card text-card-foreground shadow-[0_24px_60px_-20px_rgba(30,27,75,0.22),0_4px_16px_-6px_rgba(30,27,75,0.08)] dark:shadow-[0_28px_70px_-16px_rgba(0,0,0,0.65),0_0_0_1px_rgba(255,255,255,0.05)] transition-[max-width] duration-300",
+            "grid w-full max-h-full overflow-hidden rounded-[18px] border border-black/[0.08] bg-card text-card-foreground shadow-[0_20px_44px_-24px_rgba(18,18,24,0.24),0_2px_6px_rgba(18,18,24,0.04)] transition-[max-width] duration-300 dark:border-white/[0.08] dark:shadow-[0_24px_56px_-20px_rgba(0,0,0,0.6)]",
             isWideCard
               ? "max-w-[960px] grid-cols-[320px_minmax(0,1fr)]"
               : "max-w-[880px] grid-cols-[340px_minmax(0,1fr)]",
@@ -389,45 +383,14 @@ export function AuthScreen({
           {/* Brand panel */}
           <aside
             className="relative flex flex-col justify-between overflow-hidden p-8 text-white"
-            style={{
-              background:
-                "linear-gradient(160deg, #4f46e5 0%, #5b49e8 46%, #7c4de8 100%)",
-            }}
+            style={{ background: "#202232" }}
           >
-            {/* Decorative dial rings */}
-            <svg
-              className="pointer-events-none absolute -right-24 -top-20 h-80 w-80 opacity-[0.13]"
-              viewBox="0 0 200 200"
-              fill="none"
+            <div
+              className="pointer-events-none absolute inset-0"
               aria-hidden="true"
             >
-              <circle cx="100" cy="100" r="92" stroke="#fff" strokeWidth="1.2" />
-              <circle
-                cx="100"
-                cy="100"
-                r="72"
-                stroke="#fff"
-                strokeWidth="1.2"
-                strokeDasharray="3 5"
-              />
-              <circle cx="100" cy="100" r="52" stroke="#fff" strokeWidth="1.4" />
-              <circle cx="100" cy="100" r="32" stroke="#fff" strokeWidth="1.2" />
-              <path
-                d="M100 100 L142 58"
-                stroke="#fff"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            </svg>
-            <svg
-              className="pointer-events-none absolute -bottom-28 -left-24 h-80 w-80 opacity-[0.09]"
-              viewBox="0 0 200 200"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle cx="100" cy="100" r="90" stroke="#fff" strokeWidth="1.4" />
-              <circle cx="100" cy="100" r="64" stroke="#fff" strokeWidth="1.2" />
-            </svg>
+              <AuthShader variant="brand" darkMode={darkMode} />
+            </div>
 
             <div className="relative z-10">
               <div className="flex items-center gap-3">
@@ -474,7 +437,7 @@ export function AuthScreen({
                   },
                 ].map((f) => (
                   <li key={f.title} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/12 backdrop-blur-sm">
+                    <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06]">
                       {f.icon}
                     </span>
                     <div>
@@ -491,31 +454,47 @@ export function AuthScreen({
             </div>
 
             <div className="brand-badge relative z-10 mt-8">
-              <div className="font-num inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/12 px-3 py-1.5 text-[10px] tracking-tight text-white/90">
-                <span className="size-1.5 rounded-full bg-emerald-300" />
+              <div className="font-num inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1.5 text-[10px] tracking-tight text-white/85">
+                <span className="size-1.5 rounded-full bg-emerald-400" />
                 Argon2id · HKDF-SHA256 · AES-256-GCM
               </div>
             </div>
           </aside>
 
           {/* Form panel */}
-          <section className="flex min-w-0 min-h-0 flex-col overflow-y-auto px-8 py-6">
+          <section className="relative flex min-w-0 min-h-0 flex-col overflow-hidden border-l border-black/[0.06] bg-[#f4f3f0] dark:border-white/[0.07] dark:bg-[#1f1f23]">
+            <div
+              className="pointer-events-none absolute inset-0"
+              aria-hidden="true"
+            >
+              <AuthShader variant="surface" darkMode={darkMode} />
+            </div>
+            <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-8 py-6">
             <Tabs
               value={activeTab}
               onValueChange={(v) => setActiveTab(v as AuthTab)}
               className="shrink-0 gap-0"
             >
               <TabsList
-                className="grid h-10 w-full grid-cols-3 rounded-xl bg-muted/80 p-1"
+                className="grid h-10 w-full grid-cols-3 rounded-lg bg-[#e6e5e0] p-1 dark:bg-[#2a2a2f]"
                 aria-label="身份验证模式"
               >
-                <TabsTrigger value="login" className="rounded-lg text-[13px]">
+                <TabsTrigger
+                  value="login"
+                  className="rounded-md text-[13px] data-[state=active]:bg-white dark:data-[state=active]:bg-[#2d2d33]"
+                >
                   解锁
                 </TabsTrigger>
-                <TabsTrigger value="register" className="rounded-lg text-[13px]">
+                <TabsTrigger
+                  value="register"
+                  className="rounded-md text-[13px] data-[state=active]:bg-white dark:data-[state=active]:bg-[#2d2d33]"
+                >
                   创建保险库
                 </TabsTrigger>
-                <TabsTrigger value="recover" className="rounded-lg text-[13px]">
+                <TabsTrigger
+                  value="recover"
+                  className="rounded-md text-[13px] data-[state=active]:bg-white dark:data-[state=active]:bg-[#2d2d33]"
+                >
                   助记词恢复
                 </TabsTrigger>
               </TabsList>
@@ -555,7 +534,7 @@ export function AuthScreen({
                             done && "bg-brand text-white",
                             !current &&
                               !done &&
-                              "border bg-background text-muted-foreground",
+                              "border bg-white text-muted-foreground dark:bg-[#28282c]",
                           )}
                         >
                           {done ? (
@@ -604,7 +583,7 @@ export function AuthScreen({
                         type="email"
                         autoComplete="email"
                         placeholder="name@example.com"
-                        className="h-10 pl-9 text-[13.5px]"
+                        className="h-10 bg-white pl-9 text-[13.5px] dark:bg-[#28282c]"
                         value={loginEmail}
                         onChange={(e) => setLoginEmail(e.target.value)}
                       />
@@ -615,6 +594,7 @@ export function AuthScreen({
                     <PasswordInput
                       id="login-pw"
                       inputSize="lg"
+                      className="[&_input]:bg-white dark:[&_input]:bg-[#28282c]"
                       leadingIcon={<LockIcon />}
                       autoComplete="current-password"
                       placeholder="输入你的专属主密码"
@@ -650,7 +630,7 @@ export function AuthScreen({
                         id="reg-email"
                         type="email"
                         placeholder="name@example.com"
-                        className="h-10 pl-9 text-[13.5px]"
+                        className="h-10 bg-white pl-9 text-[13.5px] dark:bg-[#28282c]"
                         value={regEmail}
                         onChange={(e) => setRegEmail(e.target.value)}
                       />
@@ -661,6 +641,7 @@ export function AuthScreen({
                     <PasswordInput
                       id="reg-pw"
                       inputSize="lg"
+                      className="[&_input]:bg-white dark:[&_input]:bg-[#28282c]"
                       leadingIcon={<LockIcon />}
                       placeholder="请设置高强度主密码"
                       value={regPassword}
@@ -668,7 +649,7 @@ export function AuthScreen({
                     />
                     <StrengthBars
                       password={regPassword}
-                      className="pt-0.5"
+                      className="pt-0.5 [&_.bg-muted]:bg-black/10 dark:[&_.bg-muted]:bg-white/15"
                     />
                   </div>
                   <div className="space-y-2">
@@ -676,6 +657,7 @@ export function AuthScreen({
                     <PasswordInput
                       id="reg-confirm"
                       inputSize="lg"
+                      className="[&_input]:bg-white dark:[&_input]:bg-[#28282c]"
                       leadingIcon={<LockIcon />}
                       placeholder="再次输入主密码"
                       value={regConfirm}
@@ -699,7 +681,7 @@ export function AuthScreen({
 
               {activeTab === "register" && registerStep === 1 && (
                 <div className="space-y-3">
-                  <div className="rounded-xl border bg-muted/30 p-3">
+                  <div className="rounded-xl border bg-[#ebeae5] p-3 dark:bg-[#26262b]">
                     <div className="grid grid-cols-3 gap-2">
                       {mnemonicWords.map((word, idx) => (
                         <div
@@ -822,7 +804,7 @@ export function AuthScreen({
                         autoCapitalize="off"
                         spellCheck={false}
                         placeholder="英文单词"
-                        className="font-mono h-10 text-sm"
+                        className="font-mono h-10 bg-white text-sm dark:bg-[#28282c]"
                         value={checkFirst}
                         onChange={(e) => setCheckFirst(e.target.value)}
                       />
@@ -844,7 +826,7 @@ export function AuthScreen({
                         autoCapitalize="off"
                         spellCheck={false}
                         placeholder="英文单词"
-                        className="font-mono h-10 text-sm"
+                        className="font-mono h-10 bg-white text-sm dark:bg-[#28282c]"
                         value={checkSecond}
                         onChange={(e) => setCheckSecond(e.target.value)}
                       />
@@ -888,7 +870,7 @@ export function AuthScreen({
                       id="rec-email"
                       type="email"
                       placeholder="name@example.com"
-                      className="h-10"
+                      className="h-10 bg-white dark:bg-[#28282c]"
                       value={recoverEmail}
                       onChange={(e) => setRecoverEmail(e.target.value)}
                     />
@@ -913,7 +895,7 @@ export function AuthScreen({
                       spellCheck={false}
                       autoCapitalize="off"
                       placeholder="用空格分隔输入 12 个英文单词"
-                      className="font-mono resize-none text-[12.5px] leading-relaxed field-sizing-fixed"
+                      className="font-mono field-sizing-fixed resize-none bg-white text-[12.5px] leading-relaxed dark:bg-[#28282c]"
                       value={recoverMnemonic}
                       onChange={(e) => setRecoverMnemonic(e.target.value)}
                     />
@@ -924,6 +906,7 @@ export function AuthScreen({
                       <PasswordInput
                         id="rec-new"
                         inputSize="lg"
+                        className="[&_input]:bg-white dark:[&_input]:bg-[#28282c]"
                         placeholder="至少 8 位"
                         value={recoverNewPw}
                         onChange={(e) => setRecoverNewPw(e.target.value)}
@@ -934,6 +917,7 @@ export function AuthScreen({
                       <PasswordInput
                         id="rec-confirm"
                         inputSize="lg"
+                        className="[&_input]:bg-white dark:[&_input]:bg-[#28282c]"
                         placeholder="再次输入"
                         value={recoverConfirmPw}
                         onChange={(e) => setRecoverConfirmPw(e.target.value)}
@@ -941,7 +925,10 @@ export function AuthScreen({
                     </div>
                   </div>
                   {recoverNewPw && (
-                    <StrengthBars password={recoverNewPw} />
+                    <StrengthBars
+                      password={recoverNewPw}
+                      className="[&_.bg-muted]:bg-black/10 dark:[&_.bg-muted]:bg-white/15"
+                    />
                   )}
                   <Button
                     type="submit"
@@ -1017,6 +1004,7 @@ export function AuthScreen({
                 <ShieldCheckIcon className="size-3.5" />
                 本地端到端加密
               </span>
+            </div>
             </div>
           </section>
         </div>
