@@ -14,7 +14,7 @@
 
 **Dial** 面向追求简洁、轻快与数据自主权的个人用户，把日常账号密码与 30 秒动态验证码（TOTP）收进同一个端到端加密保险库。
 
-- **桌面客户端**：基于 [MyGo](https://mygo.run)（Pure Go + 系统原生 WebView）与 **Vue 3 + Antdv Next** 构建，体积轻巧、原生质感。
+- **桌面客户端**：基于 [MyGo](https://mygo.run)（Pure Go + 系统原生 WebView）与 **React 19 + shadcn/ui + Tailwind CSS** 构建，体积轻巧、原生质感。
 - **云端同步后端**：极简 **Go** API，可直接部署到 **Vercel Serverless Functions + Neon PostgreSQL**；本地开发零配置自动使用文件持久化。
 - **真正零知识**：主密码、12 词恢复助记词与所有条目均在本地完成派生与加解密，云端只保存密文和封装后的密钥。
 
@@ -70,7 +70,7 @@ Dial 采用 **信封加密（Envelope Encryption）+ 分域密钥派生** 模型
 │   ├── migrations/001_init.sql  # PostgreSQL 建表 SQL
 │   ├── vercel.json              # Vercel 路由配置
 │   └── .env.example
-└── desktop/                     # MyGo + Vue 3 + Antdv Next 桌面客户端
+└── desktop/                     # MyGo + React 19 + shadcn/ui 桌面客户端
     ├── main.go                  # 原生 WebView 窗口与 Go 服务绑定
     ├── mygo.config.ts           # MyGo 应用与打包配置
     ├── internal/
@@ -78,7 +78,7 @@ Dial 采用 **信封加密（Envelope Encryption）+ 分域密钥派生** 模型
     │   ├── totp/                # RFC 6238 动态密码与 otpauth:// 解析
     │   ├── syncclient/          # 云端同步 HTTP 客户端
     │   └── vault/               # Vault 核心服务与本地加密缓存
-    └── src/                     # Vue 3 + TypeScript + Antdv Next 前端界面
+    └── src/                     # React 19 + TypeScript + shadcn/ui 前端界面
 ```
 
 ---
@@ -88,7 +88,7 @@ Dial 采用 **信封加密（Envelope Encryption）+ 分域密钥派生** 模型
 ### 环境要求
 
 - **Go** `1.27.3+`（MyGo 要求；若本机版本略低，Go 工具链会自动切换下载）
-- **Bun** `1.1+`（用于 Vite 与 Vue 3 前端构建）
+- **Bun** `1.1+`（用于 Vite 与 React 前端构建）
 
 ### 1. 启动 Go 云端后端
 

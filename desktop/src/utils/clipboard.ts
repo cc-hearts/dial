@@ -1,4 +1,4 @@
-import { message } from "antdv-next";
+import { toast } from "sonner";
 
 let clearTimer: ReturnType<typeof setTimeout> | null = null;
 let lastAnnouncement = "";
@@ -47,7 +47,7 @@ export async function copySecret(
     }
   } catch {
     if (!legacyCopy(value)) {
-      message.error(`复制${label}失败`);
+      toast.error(`复制${label}失败`);
       announce(`复制${label}失败`);
       return false;
     }
@@ -64,9 +64,9 @@ export async function copySecret(
         // Ignore clipboard clear failures when window is unfocused.
       }
     }, autoClearSeconds * 1000);
-    message.success(`已复制${label}（${autoClearSeconds} 秒后自动清空剪贴板）`);
+    toast.success(`已复制${label}（${autoClearSeconds} 秒后自动清空剪贴板）`);
   } else {
-    message.success(`已复制${label}`);
+    toast.success(`已复制${label}`);
   }
   announce(`已复制${label}`);
   return true;

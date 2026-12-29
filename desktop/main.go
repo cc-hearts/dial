@@ -28,7 +28,7 @@ func main() {
 			TitleBarHeight:       42,
 			Transparent:          true,
 			Vibrancy:             mygo.VibrancySidebar,
-			BackgroundColor:      "light-dark(#eceef4, #141418)",
+			BackgroundColor:      "light-dark(#eff1f7, #13151c)",
 			StateKey:             "dial-main",
 			URL:                  "/",
 		})

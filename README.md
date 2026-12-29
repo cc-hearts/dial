@@ -14,7 +14,7 @@ English | [简体中文](./README.zh-CN.md)
 
 **Dial** is built for individuals who want a fast, minimal, self-hostable password and authenticator manager without sacrificing cryptographic rigor.
 
-- **Desktop client**: Pure Go + OS native WebView via [MyGo](https://mygo.run), paired with **Vue 3 + Antdv Next**.
+- **Desktop client**: Pure Go + OS native WebView via [MyGo](https://mygo.run), paired with **React 19 + shadcn/ui + Tailwind CSS**.
 - **Cloud sync backend**: Minimal **Go** API deployable directly to **Vercel Serverless Functions + Neon PostgreSQL** (with automatic zero-config local file storage for development).
 - **Zero-knowledge guarantee**: Master passwords, recovery phrases, and vault entries never leave the client in plaintext. The cloud server stores only authenticated ciphertexts and wrapped keys.
 
@@ -70,7 +70,7 @@ Vault Entry (Password + TOTP JSON) ──▶ AES-256-GCM(DEK, random nonce, AAD 
 │   ├── migrations/001_init.sql  # PostgreSQL schema
 │   ├── vercel.json              # Vercel routing config
 │   └── .env.example
-└── desktop/                     # MyGo + Vue 3 + Antdv Next desktop client
+└── desktop/                     # MyGo + React 19 + shadcn/ui desktop client
     ├── main.go                  # Native WebView window & Go service bindings
     ├── mygo.config.ts           # MyGo app & build configuration
     ├── internal/
@@ -78,7 +78,7 @@ Vault Entry (Password + TOTP JSON) ──▶ AES-256-GCM(DEK, random nonce, AAD 
     │   ├── totp/                # RFC 6238 TOTP generator & otpauth:// URI parser
     │   ├── syncclient/          # Cloud API client
     │   └── vault/               # Vault service & encrypted local cache
-    └── src/                     # Vue 3 + TypeScript + Antdv Next UI
+    └── src/                     # React 19 + TypeScript + shadcn/ui
 ```
 
 ---
@@ -88,7 +88,7 @@ Vault Entry (Password + TOTP JSON) ──▶ AES-256-GCM(DEK, random nonce, AAD 
 ### Prerequisites
 
 - **Go** `1.27.3+` (required by MyGo; Go toolchain auto-downloads if needed)
-- **Bun** `1.1+` (for Vite + Vue 3 frontend)
+- **Bun** `1.1+` (for Vite + React frontend)
 
 ### 1. Start the Go Cloud Backend
 

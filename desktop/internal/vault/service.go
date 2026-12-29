@@ -21,7 +21,7 @@ import (
 
 const defaultServerURL = "http://127.0.0.1:8787"
 
-// VaultState is returned to the Vue frontend to render connection and lock status.
+// VaultState is returned to the desktop UI to render connection and lock status.
 type VaultState struct {
 	Unlocked       bool   `json:"unlocked"`
 	Email          string `json:"email"`
@@ -142,7 +142,7 @@ type decryptedEntry struct {
 	Payload   ItemPayload
 }
 
-// Service is bound to MyGo and exposes zero-knowledge vault operations to the Vue frontend.
+// Service is bound to MyGo and exposes zero-knowledge vault operations to the desktop UI.
 type Service struct {
 	mu           sync.RWMutex
 	client       *syncclient.Client

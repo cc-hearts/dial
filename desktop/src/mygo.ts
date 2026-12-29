@@ -90,7 +90,7 @@ export interface VaultItemView {
   favorite: boolean;
 }
 
-/** VaultState is returned to the Vue frontend to render connection and lock status. */
+/** VaultState is returned to the desktop UI to render connection and lock status. */
 export interface VaultState {
   unlocked: boolean;
   email: string;
@@ -104,7 +104,7 @@ export interface VaultState {
 
 // ---- Services ----
 
-/** Service is bound to MyGo and exposes zero-knowledge vault operations to the Vue frontend. */
+/** Service is bound to MyGo and exposes zero-knowledge vault operations to the desktop UI. */
 export const Service = {
   /** ChangeMasterPassword re-wraps DEK under a new master password without re-encrypting vault entries. */
   changeMasterPassword: bind<[ChangePasswordInput], void>("Service.ChangeMasterPassword", (input: ChangePasswordInput) => [input]),
