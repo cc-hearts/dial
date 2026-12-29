@@ -31,6 +31,7 @@ import { getMonogram } from "@/utils/brand";
 import { evaluatePasswordStrength } from "@/lib/strength";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/BrandLogo";
+import { WindowControls } from "@/components/WindowControls";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -824,7 +825,7 @@ export function VaultWorkspace({
       <section className="flex min-w-0 min-h-0 flex-col bg-background">
         {selectedItem ? (
           <>
-            <header className="app-drag flex h-[60px] shrink-0 items-center justify-between border-b border-border/70 px-5">
+            <header className="app-drag flex h-[60px] shrink-0 items-center justify-between border-b border-border/70 pl-5 pr-3">
               <div className="max-[930px]:hidden flex items-center gap-2 text-xs text-muted-foreground">
                 <span>保险库</span>
                 <span className="text-border">/</span>
@@ -899,6 +900,7 @@ export function VaultWorkspace({
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
+                <WindowControls />
               </div>
             </header>
 
@@ -1353,7 +1355,9 @@ export function VaultWorkspace({
           </>
         ) : (
           <div className="flex h-full flex-col">
-            <div className="app-drag h-14 shrink-0" />
+            <div className="app-drag flex h-14 shrink-0 items-center justify-end pr-3">
+              <WindowControls />
+            </div>
             <div className="flex flex-1 flex-col items-center justify-center px-8 pb-16 text-center">
               <BrandLogo size={54} radius={15} />
               <h2 className="mt-6 text-lg font-semibold tracking-tight">

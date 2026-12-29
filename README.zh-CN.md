@@ -54,6 +54,25 @@ Dial 采用 **信封加密（Envelope Encryption）+ 分域密钥派生** 模型
 | 动态密码 | `RFC 6238 TOTP` | 100% 本地 Go 离线计算 |
 | 内存安全 | 锁定时 `ZeroBytes` | 立即擦除内存中的原始 `DEK` 与明文条目 |
 
+### 离线解密备份 JSON
+
+「设置 → 导出加密密文快照」导出的 `dial-encrypted-backup-*.json` **只包含密文与被主密码封装的 DEK**，本身不含任何明文。解密全程离线完成，只需**主密码**和 Node.js ≥ 24.7（无需安装任何 npm 依赖）：
+
+```bash
+node scripts/decrypt-backup.mjs ~/Desktop/dial-encrypted-backup-2026-12-29.json
+# 交互式隐藏输入主密码，默认在原文件同目录生成 *.decrypted.json（权限 0600）
+# 也可指定输出路径：node scripts/decrypt-backup.mjs backup.json out.json
+```
+
+解密算法与 `desktop/internal/crypto/crypto.go` 完全一致：
+
+1. `masterKey = Argon2id(password, saltKdf, iterations, memoryKiB, parallelism)`（参数取自备份内 `kdfParams`）。
+2. `KEK_pwd = HKDF-SHA256(masterKey, salt=saltKdf, info="dial-kek-pwd-v1", len=32)`。
+3. 解封 `encDekPwd`：base64 解码后为 `nonce(12B) || ciphertext||tag`，用 `KEK_pwd` 做 AES-256-GCM 解密，AAD 为 `"dial-dek-wrap-v1"`，得到 32 字节 `DEK`。
+4. 逐条解密 `items`（跳过 `deleted: true` 的墓碑记录）：`nonce` 为独立 base64 编码的 12 字节随机数（未拼在密文前），`ciphertext` 为 `ciphertext||tag`，AES-256-GCM 的 AAD 为 `"<userId>:<item.id>"`（`userId` 取自顶层 `userId` 字段；早期未导出 `userId` 的备份可用 `--user-id` 传入）。
+
+> 备份内不含 `encDekRec`（恢复助记词封装的 DEK 只保存在服务端），因此离线备份使用**主密码**解密。若忘记主密码，请先在客户端用 12 词恢复钥匙「恢复保险库」重置密码后再导出。
+
 ---
 
 ## 目录结构
@@ -70,7 +89,7 @@ Dial 采用 **信封加密（Envelope Encryption）+ 分域密钥派生** 模型
 │   ├── migrations/001_init.sql  # PostgreSQL 建表 SQL
 │   ├── vercel.json              # Vercel 路由配置
 │   └── .env.example
-└── desktop/                     # MyGo + React 19 + shadcn/ui 桌面客户端
+├── desktop/                     # MyGo + React 19 + shadcn/ui 桌面客户端
     ├── main.go                  # 原生 WebView 窗口与 Go 服务绑定
     ├── mygo.config.ts           # MyGo 应用与打包配置
     ├── internal/
@@ -79,6 +98,8 @@ Dial 采用 **信封加密（Envelope Encryption）+ 分域密钥派生** 模型
     │   ├── syncclient/          # 云端同步 HTTP 客户端
     │   └── vault/               # Vault 核心服务与本地加密缓存
     └── src/                     # React 19 + TypeScript + shadcn/ui 前端界面
+└── scripts/
+    └── decrypt-backup.mjs       # 零依赖离线备份解密脚本（Node ≥ 24.7）
 ```
 
 ---

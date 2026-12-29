@@ -54,6 +54,25 @@ Vault Entry (Password + TOTP JSON) ──▶ AES-256-GCM(DEK, random nonce, AAD 
 | 2FA Codes | `RFC 6238 TOTP` | Computed 100% offline in Go |
 | Memory Hygiene | `ZeroBytes` on lock | Wipes raw `DEK` and decrypted entries from RAM |
 
+### Decrypting an Encrypted Backup Offline
+
+The `dial-encrypted-backup-*.json` file from **Settings → Export encrypted backup** contains **ciphertext and a DEK wrapped by your master password**, never plaintext. To decrypt it offline you need your **master password** and Node.js ≥ 24.7 (zero npm dependencies):
+
+```bash
+node scripts/decrypt-backup.mjs ~/Desktop/dial-encrypted-backup-2026-12-29.json
+# Prompts for the master password with hidden input and writes *.decrypted.json (mode 0600)
+# Custom output path: node scripts/decrypt-backup.mjs backup.json out.json
+```
+
+Steps (identical to `desktop/internal/crypto/crypto.go`):
+
+1. `masterKey = Argon2id(password, saltKdf, iterations, memoryKiB, parallelism)` from `kdfParams`.
+2. `KEK_pwd = HKDF-SHA256(masterKey, salt=saltKdf, info="dial-kek-pwd-v1", len=32)`.
+3. Unwrap `encDekPwd`: base64-decoded bytes are `nonce(12B) || ciphertext||tag`, AES-256-GCM under `KEK_pwd` with AAD `"dial-dek-wrap-v1"`, yielding the 32-byte `DEK`.
+4. Decrypt each `items` entry (skipping `deleted: true` tombstones): `nonce` is a separate base64 12-byte nonce, `ciphertext` is `ciphertext||tag`, AES-256-GCM AAD is `"<userId>:<item.id>"` (`userId` from top-level `userId`; pass `--user-id` for older exports without it).
+
+> Backups do not embed `encDekRec` (the recovery-mnemonic-wrapped DEK is server-side only), so decrypt offline with your **master password**. If you forgot it, reset it via the 12-word recovery phrase first.
+
 ---
 
 ## Project Structure
@@ -70,7 +89,7 @@ Vault Entry (Password + TOTP JSON) ──▶ AES-256-GCM(DEK, random nonce, AAD 
 │   ├── migrations/001_init.sql  # PostgreSQL schema
 │   ├── vercel.json              # Vercel routing config
 │   └── .env.example
-└── desktop/                     # MyGo + React 19 + shadcn/ui desktop client
+├── desktop/                     # MyGo + React 19 + shadcn/ui desktop client
     ├── main.go                  # Native WebView window & Go service bindings
     ├── mygo.config.ts           # MyGo app & build configuration
     ├── internal/
@@ -79,6 +98,8 @@ Vault Entry (Password + TOTP JSON) ──▶ AES-256-GCM(DEK, random nonce, AAD 
     │   ├── syncclient/          # Cloud API client
     │   └── vault/               # Vault service & encrypted local cache
     └── src/                     # React 19 + TypeScript + shadcn/ui
+└── scripts/
+    └── decrypt-backup.mjs       # Zero-dependency offline backup decryptor (Node ≥ 24.7)
 ```
 
 ---

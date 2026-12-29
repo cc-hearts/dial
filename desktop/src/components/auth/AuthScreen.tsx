@@ -20,6 +20,7 @@ import { Service, type VaultState } from "@/mygo";
 import { copySecret, formatError } from "@/utils/clipboard";
 import { saveTextFile } from "@/utils/saveFile";
 import { BrandLogo } from "@/components/BrandLogo";
+import { WindowControls } from "@/components/WindowControls";
 import { AuthShader } from "@/components/auth/AuthShader";
 import { PasswordInput } from "@/components/PasswordInput";
 import { StrengthBars } from "@/components/StrengthBars";
@@ -346,7 +347,7 @@ export function AuthScreen({
   return (
     <div className="app-drag relative flex h-screen w-screen flex-col overflow-hidden bg-[#eae9e5] text-foreground select-none dark:bg-[#131315]">
       {/* Window chrome */}
-      <header className="app-drag flex h-[max(46px,var(--mygo-titlebar-height,42px))] shrink-0 items-center justify-between pr-4">
+      <header className="app-drag flex h-[max(46px,var(--mygo-titlebar-height,42px))] shrink-0 items-center justify-between pr-3">
         <div
           className="font-num text-[10.5px] tracking-[0.16em] text-muted-foreground/75 uppercase"
           style={{
@@ -356,26 +357,29 @@ export function AuthScreen({
         >
           DIAL · ZERO-KNOWLEDGE VAULT
         </div>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="app-no-drag text-muted-foreground"
-              aria-label={darkMode ? "切换到浅色模式" : "切换到深色模式"}
-              onClick={() => onDarkModeChange(!darkMode)}
-            >
-              {darkMode ? (
-                <SunIcon className="size-4" />
-              ) : (
-                <MoonIcon className="size-4" />
-              )}
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            {darkMode ? "切换到浅色模式" : "切换到深色模式"}
-          </TooltipContent>
-        </Tooltip>
+        <div className="flex items-center gap-1.5">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="app-no-drag text-muted-foreground"
+                aria-label={darkMode ? "切换到浅色模式" : "切换到深色模式"}
+                onClick={() => onDarkModeChange(!darkMode)}
+              >
+                {darkMode ? (
+                  <SunIcon className="size-4" />
+                ) : (
+                  <MoonIcon className="size-4" />
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              {darkMode ? "切换到浅色模式" : "切换到深色模式"}
+            </TooltipContent>
+          </Tooltip>
+          <WindowControls />
+        </div>
       </header>
 
       {/* Stage */}

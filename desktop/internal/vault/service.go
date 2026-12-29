@@ -23,14 +23,14 @@ const defaultServerURL = "http://127.0.0.1:8787"
 
 // VaultState is returned to the desktop UI to render connection and lock status.
 type VaultState struct {
-	Unlocked       bool   `json:"unlocked"`
-	Email          string `json:"email"`
-	ServerURL      string `json:"serverUrl"`
-	BackendOnline  bool   `json:"backendOnline"`
-	BackendStore   string `json:"backendStore"`
-	ItemCount      int    `json:"itemCount"`
-	LastSyncedAt   int64  `json:"lastSyncedAt"`
-	OfflineCached  bool   `json:"offlineCached"`
+	Unlocked      bool   `json:"unlocked"`
+	Email         string `json:"email"`
+	ServerURL     string `json:"serverUrl"`
+	BackendOnline bool   `json:"backendOnline"`
+	BackendStore  string `json:"backendStore"`
+	ItemCount     int    `json:"itemCount"`
+	LastSyncedAt  int64  `json:"lastSyncedAt"`
+	OfflineCached bool   `json:"offlineCached"`
 }
 
 type MnemonicPreview struct {
@@ -908,6 +908,7 @@ func (s *Service) ParseOTPAuthURI(raw string) (totp.ParsedURI, error) {
 }
 
 // ExportEncryptedBackup returns a JSON snapshot containing only encrypted items and wrapped key metadata.
+// userId is included so the backup is self-contained for offline decryption (item AAD is "userId:itemId").
 func (s *Service) ExportEncryptedBackup() (string, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -917,6 +918,7 @@ func (s *Service) ExportEncryptedBackup() (string, error) {
 	backup := map[string]any{
 		"format":       "dial-encrypted-backup-v1",
 		"exportedAt":   time.Now().UTC().Format(time.RFC3339),
+		"userId":       s.cache.UserID,
 		"email":        s.cache.Email,
 		"saltKdf":      s.cache.SaltKDF,
 		"saltRecovery": s.cache.SaltRecovery,

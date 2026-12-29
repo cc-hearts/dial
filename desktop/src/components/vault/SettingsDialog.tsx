@@ -441,7 +441,7 @@ export function SettingsDialog({
                   <div className="min-w-0">
                     <div className="text-xs font-semibold">导出加密密文快照</div>
                     <div className="mt-0.5 text-[11px] text-muted-foreground">
-                      仅含密文与封装密钥，零明文风险，适合离线冷备
+                      仅含密文与封装密钥，可用主密码离线解密还原
                     </div>
                   </div>
                 </div>
