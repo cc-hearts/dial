@@ -25,9 +25,9 @@ function Toaster({ theme = "system", ...props }: ToasterProps) {
       toastOptions={{
         classNames: {
           toast:
-            "group toast !bg-popover !text-popover-foreground !border-border !rounded-xl !shadow-lg !text-xs !font-medium",
+            "group toast !bg-popover !text-popover-foreground !border-border !rounded-xl !shadow-[0_12px_32px_-8px_rgba(0,0,0,0.16)] !text-xs !font-medium",
           description: "!text-muted-foreground",
-          actionButton: "!bg-primary !text-primary-foreground",
+          actionButton: "!bg-foreground !text-background",
           cancelButton: "!bg-muted !text-muted-foreground",
           success: "[&_[data-icon]]:!text-[var(--success)]",
           error: "[&_[data-icon]]:!text-destructive",

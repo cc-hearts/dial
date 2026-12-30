@@ -110,7 +110,10 @@ export const Service = {
   changeMasterPassword: bind<[ChangePasswordInput], void>("Service.ChangeMasterPassword", (input: ChangePasswordInput) => [input]),
   /** DeleteItem marks an item deleted and syncs the tombstone to cloud. */
   deleteItem: bind<[string], void>("Service.DeleteItem", (id: string) => [id]),
-  /** ExportEncryptedBackup returns a JSON snapshot containing only encrypted items and wrapped key metadata. */
+  /**
+   * ExportEncryptedBackup returns a JSON snapshot containing only encrypted items and wrapped key metadata.
+   * userId is included so the backup is self-contained for offline decryption (item AAD is "userId:itemId").
+   */
   exportEncryptedBackup: bind<[], string>("Service.ExportEncryptedBackup", () => []),
   /** GenerateMnemonic produces a fresh 12-word BIP-39 recovery key for registration. */
   generateMnemonic: bind<[], MnemonicPreview>("Service.GenerateMnemonic", () => []),

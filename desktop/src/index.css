@@ -5,95 +5,103 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.625rem;
+  --radius: 0.5rem;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  /* Warm-neutral graphite palette: hierarchy from ink and hairlines, not hue */
+  --background: #f3f3f0;
+  --foreground: #1c1c1e;
+  --card: #ffffff;
+  --card-foreground: #1c1c1e;
+  --popover: #ffffff;
+  --popover-foreground: #1c1c1e;
 
-  /* Dial brand accent (TOTP progress, active indicators, brand art) */
-  --brand: #4f46e5;
-  --brand-hover: #4338ca;
+  --brand: #1c1c1e;
+  --brand-hover: #000000;
+  --brand-solid: #1c1c1e;
   --brand-foreground: #ffffff;
-  --brand-soft: rgba(79, 70, 229, 0.08);
-  --brand-border: rgba(79, 70, 229, 0.2);
-  --brand-ring: rgba(79, 70, 229, 0.22);
-  --brand-gradient: linear-gradient(140deg, #4d8bff 0%, #5b5bf0 52%, #8b5cf6 100%);
+  --brand-soft: rgba(28, 28, 30, 0.055);
+  --brand-border: rgba(28, 28, 30, 0.14);
+  --brand-ring: rgba(28, 28, 30, 0.12);
+  --primary: #1c1c1e;
+  --primary-foreground: #ffffff;
 
-  /* Native vibrancy sidebar material */
-  --sidebar: rgba(243, 244, 247, 0.74);
+  --secondary: #eeeeeb;
+  --secondary-foreground: #1c1c1e;
+  --muted: #f0f0ed;
+  --muted-foreground: #6d6d6b;
+  --accent: #e8e8e4;
+  --accent-foreground: #1c1c1e;
+
+  --destructive: #c93b32;
+  --destructive-solid: #c93b32;
+  --destructive-foreground: #ffffff;
+
+  --border: #e5e5e1;
+  --input: #d8d8d2;
+  --input-bg: #fcfcfb;
+  --ring: #1c1c1e;
+  --tab-active: #ffffff;
+  --selection-bg: #e7e7e3;
+  --surface-list: #f8f8f6;
+
+  --sidebar: rgba(237, 237, 233, 0.88);
   --sidebar-foreground: var(--foreground);
-  --sidebar-border: rgba(20, 24, 40, 0.08);
+  --sidebar-border: rgba(28, 28, 30, 0.08);
 
-  /* Semantic */
-  --success: #0e9158;
-  --success-soft: rgba(14, 145, 88, 0.1);
-  --warning: #b96b07;
-  --warning-soft: rgba(217, 119, 6, 0.12);
-  --danger-soft: rgba(217, 45, 32, 0.09);
-  --star: #e5940a;
-  --pw-digit: #3b5bdb;
-  --pw-symbol: #c2610c;
+  --success: #2f7d4f;
+  --success-soft: rgba(47, 125, 79, 0.1);
+  --warning: #9a6a1b;
+  --warning-soft: rgba(154, 106, 27, 0.1);
+  --danger-soft: rgba(201, 59, 50, 0.09);
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.185 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.145 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --background: #121314;
+  --foreground: #ececea;
+  --card: #1a1b1d;
+  --card-foreground: #ececea;
+  --popover: #202123;
+  --popover-foreground: #ececea;
 
-  --brand: #9c95ff;
-  --brand-hover: #b4aeff;
-  --brand-foreground: #17142e;
-  --brand-soft: rgba(156, 149, 255, 0.13);
-  --brand-border: rgba(156, 149, 255, 0.28);
-  --brand-ring: rgba(156, 149, 255, 0.24);
-  --brand-gradient: linear-gradient(140deg, #4d8bff 0%, #5b5bf0 52%, #8b5cf6 100%);
+  --brand: #ececea;
+  --brand-hover: #ffffff;
+  --brand-solid: #e8e8e5;
+  --brand-foreground: #161718;
+  --brand-soft: rgba(255, 255, 255, 0.065);
+  --brand-border: rgba(255, 255, 255, 0.15);
+  --brand-ring: rgba(255, 255, 255, 0.14);
+  --primary: #e8e8e5;
+  --primary-foreground: #161718;
 
-  --sidebar: rgba(23, 23, 26, 0.74);
+  --secondary: #262729;
+  --secondary-foreground: #ececea;
+  --muted: #222325;
+  --muted-foreground: #9a9a96;
+  --accent: #2a2b2e;
+  --accent-foreground: #f2f2f0;
+
+  --destructive: #e0655d;
+  --destructive-solid: #c93b32;
+  --destructive-foreground: #ffffff;
+
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.13);
+  --input-bg: #141517;
+  --ring: #ececea;
+  --tab-active: #2e2f33;
+  --selection-bg: #2b2c30;
+  --surface-list: #151618;
+
+  --sidebar: rgba(23, 24, 26, 0.88);
   --sidebar-foreground: var(--foreground);
   --sidebar-border: rgba(255, 255, 255, 0.07);
 
-  --success: #3ecf8e;
-  --success-soft: rgba(62, 207, 142, 0.13);
-  --warning: #f0b24a;
-  --warning-soft: rgba(240, 178, 74, 0.13);
-  --danger-soft: rgba(248, 113, 113, 0.14);
-  --star: #f5b93b;
-  --pw-digit: #8ea8ff;
-  --pw-symbol: #f3b552;
+  --success: #63b989;
+  --success-soft: rgba(99, 185, 137, 0.13);
+  --warning: #d1a156;
+  --warning-soft: rgba(209, 161, 86, 0.14);
+  --danger-soft: rgba(224, 101, 93, 0.14);
 }
 
 @theme inline {
@@ -120,6 +128,10 @@
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-soft: var(--brand-soft);
   --color-brand-border: var(--brand-border);
+  --color-brand-solid: var(--brand-solid);
+  --color-tab-active: var(--tab-active);
+  --color-selection-bg: var(--selection-bg);
+  --color-surface-list: var(--surface-list);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --radius-sm: calc(var(--radius) - 4px);
@@ -130,7 +142,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/30;
   }
 
   html,
@@ -147,17 +159,22 @@
     @apply bg-background text-foreground antialiased;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC",
       "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    font-size: 13.5px;
+    font-size: 13px;
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
 
   ::selection {
-    background: var(--brand-ring);
+    background: rgba(28, 28, 30, 0.14);
+  }
+
+  .dark ::selection {
+    background: rgba(236, 236, 234, 0.2);
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(120, 120, 135, 0.28) transparent;
+    scrollbar-color: rgba(120, 120, 116, 0.24) transparent;
   }
 
   ::-webkit-scrollbar {
@@ -170,12 +187,12 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(120, 120, 135, 0.24);
+    background: rgba(120, 120, 116, 0.2);
     border-radius: 999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(120, 120, 135, 0.42);
+    background: rgba(120, 120, 116, 0.36);
   }
 }
 
@@ -192,35 +209,13 @@
 
 .native-sidebar {
   background: var(--sidebar);
-  backdrop-filter: blur(30px) saturate(170%);
-  -webkit-backdrop-filter: blur(30px) saturate(170%);
-}
-
-.brand-gradient {
-  background: var(--brand-gradient);
+  backdrop-filter: blur(24px) saturate(115%);
+  -webkit-backdrop-filter: blur(24px) saturate(115%);
 }
 
 .font-num {
   font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
-}
-
-.kbd {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
-  border-radius: 5px;
-  background: var(--background);
-  border: 1px solid var(--border);
-  box-shadow: 0 1px 0 var(--border);
-  color: var(--muted-foreground);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-  font-size: 10.5px;
-  font-weight: 500;
-  line-height: 1;
 }
 
 .sr-only-focusable {
@@ -248,9 +243,5 @@
   .sidebar-nav-scroll nav button {
     padding-top: 5px;
     padding-bottom: 5px;
-  }
-  .sidebar-nav-scroll [aria-label="标签筛选"] button {
-    padding-top: 4px;
-    padding-bottom: 4px;
   }
 }

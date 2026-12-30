@@ -1,33 +1,39 @@
 <div align="center">
 
+<img src="./desktop/resources/icon.png" width="112" height="112" alt="Dial Logo" />
+
 # Dial
 
-**A lightweight, zero-knowledge personal password & 2FA (TOTP) desktop vault with Web3-style 12-word recovery.**
+**Lightweight, zero-knowledge password & 2FA (TOTP) desktop vault with 12-word BIP-39 recovery.**
 
-English | [简体中文](./README.zh-CN.md)
+Go 1.27+ · React 19 · MyGo · Zero-Knowledge · MIT
+
+English · [简体中文](./README.zh-CN.md)
 
 </div>
 
 ---
 
-## Overview
+## Why Dial
 
-**Dial** is built for individuals who want a fast, minimal, self-hostable password and authenticator manager without sacrificing cryptographic rigor.
+**Dial** brings everyday logins and 30-second 2FA codes into a single, fast, self-hostable desktop vault—without bloated subscriptions or cloud trust.
 
-- **Desktop client**: Pure Go + OS native WebView via [MyGo](https://mygo.run), paired with **React 19 + shadcn/ui + Tailwind CSS**.
-- **Cloud sync backend**: Minimal **Go** API deployable directly to **Vercel Serverless Functions + Neon PostgreSQL** (with automatic zero-config local file storage for development).
-- **Zero-knowledge guarantee**: Master passwords, recovery phrases, and vault entries never leave the client in plaintext. The cloud server stores only authenticated ciphertexts and wrapped keys.
+- **Native-feeling desktop app** — Built with [MyGo](https://mygo.run) (Pure Go + OS WebView) and **React 19 + shadcn/ui + Tailwind CSS**.
+- **True zero-knowledge** — Master passwords, 12-word recovery phrases, and vault entries are derived and encrypted locally. The sync backend only ever sees authenticated ciphertexts and wrapped keys.
+- **Zero-ops self-hosting** — Minimal Go API ready for **Vercel Serverless Functions + Neon PostgreSQL**, with automatic local JSON persistence for development.
 
 ---
 
-## Key Features
+## Features
 
-- **Unified Password & 2FA (TOTP) Entries** — Manage site logins alongside RFC 6238 time-based one-time passcodes (SHA1 / SHA256 / SHA512, 6 or 8 digits) with a live 30-second countdown dial and one-click copy.
-- **Quick `otpauth://` Import** — Paste standard `otpauth://totp/...` QR URI strings to auto-fill issuer, account, secret, and parameters.
-- **Web3-Style BIP-39 Recovery Key** — Registration generates a 12-word BIP-39 mnemonic (with offline recovery kit export and word-verification check). If you forget your master password, recover your original Data Encryption Key (`DEK`) and set a new master password without re-encrypting your vault.
-- **Built-in Password Generator & Readability** — Cryptographically random password generator (`crypto/rand`), syntax-highlighted password display (letters, digits, and symbols visually distinguished), strength indicator, and automatic clipboard clearing after 20 seconds.
-- **Offline-Resilient & Portable** — Encrypted local cache allows unlocking even when offline, plus one-click encrypted JSON snapshot export.
-- **Keyboard-First Desktop UX** — Light & dark themes, `⌘K` / `Ctrl+K` instant search, `⌘N` / `Ctrl+N` new entry, `#tag` filtering, and favorites.
+| | |
+| :--- | :--- |
+| **Unified Passwords & 2FA** | Store credentials alongside RFC 6238 TOTP codes (SHA1 / SHA256 / SHA512, 6 or 8 digits) with a live 30-second countdown dial and one-click copy. |
+| **Instant `otpauth://` Import** | Paste any `otpauth://totp/...` URI to auto-populate issuer, account, Base32 secret, and algorithm parameters. |
+| **12-Word BIP-39 Recovery** | Generates a checksummed 12-word recovery phrase on signup (with offline recovery kit export & verification). Recover your original `DEK` and reset your master password without re-encrypting cloud data. |
+| **Strong Password Generator** | `crypto/rand` password generator, syntax-colored character readability (`0/O`, `1/l`), strength meter, and 20-second automatic clipboard clearing. |
+| **Offline-First & Portable** | Unlock and generate TOTP codes offline via encrypted local cache, and export zero-plaintext encrypted JSON backups anytime. |
+| **Keyboard-First UX** | Light & dark themes, `⌘K` / `Ctrl+K` instant search, `⌘N` / `Ctrl+N` quick create, `#tag` filters, and favorites. |
 
 ---
 
@@ -45,33 +51,38 @@ Master Password ──▶ Argon2id(salt_kdf) ──▶ HKDF-SHA256 ─┬─▶ 
 Vault Entry (Password + TOTP JSON) ──▶ AES-256-GCM(DEK, random nonce, AAD = userId:itemId) ──▶ Cloud DB
 ```
 
-| Layer | Primitive | Notes |
+| Layer | Primitive | Purpose |
 | :--- | :--- | :--- |
-| Password KDF | `Argon2id` (64 MiB, 3 iters, 1 lane) | Resistant to GPU/ASIC brute force |
-| Key Separation | `HKDF-SHA256` | Prevents server from ever seeing raw master password or KEK |
+| Password KDF | `Argon2id` (64 MiB, 3 iters, 1 lane) | GPU / ASIC brute-force resistance |
+| Key Separation | `HKDF-SHA256` | Keeps raw master password and KEK strictly off the server |
 | Recovery Key | `BIP-39` (128-bit / 12 English words) | Checksum-validated mnemonic, zero blockchain dependency |
-| Encryption | `AES-256-GCM` | Per-item random 96-bit nonce + `userId:itemId` AAD binding |
-| 2FA Codes | `RFC 6238 TOTP` | Computed 100% offline in Go |
+| Data Encryption | `AES-256-GCM` | Per-item 96-bit random nonce + `userId:itemId` AAD binding |
+| 2FA Generation | `RFC 6238 TOTP` | 100% offline computation in Go |
 | Memory Hygiene | `ZeroBytes` on lock | Wipes raw `DEK` and decrypted entries from RAM |
 
-### Decrypting an Encrypted Backup Offline
+<details>
+<summary><strong>Offline Encrypted Backup Decryption (Zero-Dependency)</strong></summary>
 
-The `dial-encrypted-backup-*.json` file from **Settings → Export encrypted backup** contains **ciphertext and a DEK wrapped by your master password**, never plaintext. To decrypt it offline you need your **master password** and Node.js ≥ 24.7 (zero npm dependencies):
+<br />
+
+The `dial-encrypted-backup-*.json` file exported from **Settings → Export encrypted backup** contains only ciphertext and the master-password-wrapped DEK—never plaintext. Decrypt it offline with your **master password** and Node.js ≥ 24.7 (no npm packages required):
 
 ```bash
 node scripts/decrypt-backup.mjs ~/Desktop/dial-encrypted-backup-2026-12-29.json
-# Prompts for the master password with hidden input and writes *.decrypted.json (mode 0600)
+# Prompts for master password (hidden input) and writes *.decrypted.json (mode 0600)
 # Custom output path: node scripts/decrypt-backup.mjs backup.json out.json
 ```
 
-Steps (identical to `desktop/internal/crypto/crypto.go`):
+Algorithm (matches `desktop/internal/crypto/crypto.go`):
 
 1. `masterKey = Argon2id(password, saltKdf, iterations, memoryKiB, parallelism)` from `kdfParams`.
 2. `KEK_pwd = HKDF-SHA256(masterKey, salt=saltKdf, info="dial-kek-pwd-v1", len=32)`.
 3. Unwrap `encDekPwd`: base64-decoded bytes are `nonce(12B) || ciphertext||tag`, AES-256-GCM under `KEK_pwd` with AAD `"dial-dek-wrap-v1"`, yielding the 32-byte `DEK`.
 4. Decrypt each `items` entry (skipping `deleted: true` tombstones): `nonce` is a separate base64 12-byte nonce, `ciphertext` is `ciphertext||tag`, AES-256-GCM AAD is `"<userId>:<item.id>"` (`userId` from top-level `userId`; pass `--user-id` for older exports without it).
 
-> Backups do not embed `encDekRec` (the recovery-mnemonic-wrapped DEK is server-side only), so decrypt offline with your **master password**. If you forgot it, reset it via the 12-word recovery phrase first.
+> Backups do not embed `encDekRec` (the recovery-wrapped DEK stays server-side), so offline decryption uses your **master password**. If forgotten, recover your vault with the 12-word phrase first.
+
+</details>
 
 ---
 
@@ -79,7 +90,7 @@ Steps (identical to `desktop/internal/crypto/crypto.go`):
 
 ```text
 .
-├── backend/                     # Go cloud sync backend (Vercel Serverless + Neon Postgres)
+├── backend/                     # Go cloud sync API (Vercel Serverless + Neon Postgres)
 │   ├── api/index.go             # Vercel Go Serverless entrypoint
 │   ├── cmd/server/main.go       # Standalone local server (:8787)
 │   ├── internal/
@@ -90,30 +101,31 @@ Steps (identical to `desktop/internal/crypto/crypto.go`):
 │   ├── vercel.json              # Vercel routing config
 │   └── .env.example
 ├── desktop/                     # MyGo + React 19 + shadcn/ui desktop client
-    ├── main.go                  # Native WebView window & Go service bindings
-    ├── mygo.config.ts           # MyGo app & build configuration
-    ├── internal/
-    │   ├── crypto/              # Argon2id, HKDF, AES-256-GCM, BIP-39, password generator
-    │   ├── totp/                # RFC 6238 TOTP generator & otpauth:// URI parser
-    │   ├── syncclient/          # Cloud API client
-    │   └── vault/               # Vault service & encrypted local cache
-    └── src/                     # React 19 + TypeScript + shadcn/ui
+│   ├── main.go                  # Native WebView window & Go service bindings
+│   ├── mygo.config.ts           # MyGo app & packaging config
+│   ├── resources/icon.png       # Application icon
+│   ├── internal/
+│   │   ├── crypto/              # Argon2id, HKDF, AES-256-GCM, BIP-39, password generator
+│   │   ├── totp/                # RFC 6238 TOTP generator & otpauth:// URI parser
+│   │   ├── syncclient/          # Cloud sync HTTP client
+│   │   └── vault/               # Vault service & encrypted local cache
+│   └── src/                     # React 19 + TypeScript + shadcn/ui frontend
 └── scripts/
     └── decrypt-backup.mjs       # Zero-dependency offline backup decryptor (Node ≥ 24.7)
 ```
 
 ---
 
-## Quick Start (Local Development)
+## Quick Start
 
 ### Prerequisites
 
 - **Go** `1.27.3+` (required by MyGo; Go toolchain auto-downloads if needed)
-- **Bun** `1.1+` (for Vite + React frontend)
+- **Bun** `1.1+` (for Vite & React frontend)
 
-### 1. Start the Go Cloud Backend
+### 1. Run the Go Sync Backend
 
-Without `DATABASE_URL`, the server automatically persists encrypted data to `./data/dial-cloud.json`:
+Without `DATABASE_URL`, encrypted data is persisted automatically to `./data/dial-cloud.json`:
 
 ```bash
 cd backend
@@ -121,7 +133,7 @@ go run ./cmd/server
 # Listening on http://127.0.0.1:8787 (store=local-file)
 ```
 
-### 2. Start the Dial Desktop App
+### 2. Run the Desktop Client
 
 ```bash
 cd desktop
@@ -129,41 +141,41 @@ bun install
 bun run dev
 ```
 
-MyGo will compile the native desktop app, start Vite with hot reload, and open the **Dial** window automatically.
+MyGo compiles the native desktop binary, starts Vite hot reload, and launches **Dial**.
 
-### 3. Run Tests
+### 3. Tests & Build Verification
 
 ```bash
-# Backend tests
+# Backend unit tests
 cd backend && go test -v ./...
 
-# Desktop crypto, TOTP, and build checks
+# Desktop crypto, TOTP tests & frontend build
 cd desktop && go test -v ./... && bun run build:web
 ```
 
 ---
 
-## Deploy Backend to Vercel + Neon PostgreSQL
+## Self-Host Backend (Vercel + Neon)
 
-1. Create a free PostgreSQL database on [Neon](https://neon.tech) (or via Vercel Storage) and copy its connection string (`DATABASE_URL`, including `?sslmode=require`).
-2. Import this repository into [Vercel](https://vercel.com) and set **Root Directory** to `backend`.
-3. Add the following **Environment Variables** in Vercel Project Settings:
+1. Create a free PostgreSQL database on [Neon](https://neon.tech) (or Vercel Storage) and copy `DATABASE_URL` (include `?sslmode=require`).
+2. Import this repo into [Vercel](https://vercel.com) with **Root Directory** set to `backend`.
+3. Configure **Environment Variables** in Vercel:
    - `DATABASE_URL`: `postgres://user:password@ep-xxx.neon.tech/neondb?sslmode=require`
-   - `TOKEN_SECRET`: A 32+ byte random secret (e.g. `openssl rand -hex 32`)
-   - `ALLOWED_ORIGINS` *(optional)*: Comma-separated allowed origins if accessing from a browser
-4. Deploy. Tables (`users`, `vault_items`) are created automatically on first request (or you can run `backend/migrations/001_init.sql` manually).
-5. In **Dial**, click the cloud node pill on the login screen (or open **Settings**) and point the server URL to `https://<your-project>.vercel.app`.
+   - `TOKEN_SECRET`: 32+ byte random secret (`openssl rand -hex 32`)
+   - `ALLOWED_ORIGINS` *(optional)*: Comma-separated allowed origins
+4. Deploy. Tables (`users`, `vault_items`) initialize automatically on first request (or apply `backend/migrations/001_init.sql` manually).
+5. In **Dial**, switch the cloud node URL on the login screen (or in **Settings**) to `https://<your-project>.vercel.app`.
 
 ---
 
-## Building a Standalone Desktop App
+## Packaging
 
 ```bash
 cd desktop
 bun run build
 ```
 
-Packaged binaries (e.g. `.app` / `.dmg` on macOS) are output to `desktop/build/`.
+Standalone binaries (e.g. `.app` / `.dmg` on macOS) are generated in `desktop/build/`.
 
 ---
 

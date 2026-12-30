@@ -17,7 +17,7 @@ export function PasswordInput({
   const [visible, setVisible] = useState(false);
 
   return (
-    <div className={cn("relative flex w-full items-center", className)}>
+    <div className="relative flex w-full items-center">
       {leadingIcon && (
         <span className="text-muted-foreground pointer-events-none absolute left-3 flex items-center [&_svg]:size-4">
           {leadingIcon}
@@ -26,18 +26,18 @@ export function PasswordInput({
       <Input
         type={visible ? "text" : "password"}
         className={cn(
-          "pr-9",
           inputSize === "lg" && "h-10 text-[13.5px] px-3.5",
+          "pr-10",
           leadingIcon && "pl-9",
+          className,
         )}
         {...props}
       />
       <button
         type="button"
-        tabIndex={-1}
         aria-label={visible ? "隐藏密码" : "显示密码"}
         onClick={() => setVisible((v) => !v)}
-        className="text-muted-foreground hover:text-foreground absolute right-2.5 flex items-center justify-center rounded-sm p-0.5 transition-colors cursor-pointer focus:outline-none"
+        className="text-muted-foreground hover:text-foreground hover:bg-accent/70 absolute right-1.5 flex size-7 items-center justify-center rounded-md transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring/35"
       >
         {visible ? (
           <EyeOffIcon className="size-4" />
