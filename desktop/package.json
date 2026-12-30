@@ -29,7 +29,7 @@
     "@ui-sdk/react": "0.1.0-beta.13",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^1.96.0",
+    "lucide-react": "^1.97.0",
     "mygo-runtime": "^0.11.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
