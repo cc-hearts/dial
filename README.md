@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="./desktop/resources/icon.png" width="112" height="112" alt="Dial Logo" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./desktop/resources/icon-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="./desktop/resources/icon.png" />
+  <img src="./desktop/resources/icon.png" width="112" height="112" alt="Dial Logo" />
+</picture>
 
 # Dial
 
