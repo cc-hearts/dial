@@ -2,11 +2,15 @@ package vault
 
 import (
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 
 	"dial/desktop/internal/crypto"
@@ -323,6 +327,267 @@ func TestExportEncryptedBackupDecryptScript(t *testing.T) {
 	}
 	if err := json.Unmarshal(mustReadFile(t, legacyOut), &dec); err != nil || dec.ItemCount != 2 {
 		t.Fatalf("legacy decrypted content mismatch: %+v err=%v", dec, err)
+	}
+}
+
+func TestLockAndLogoutDoNotWaitForBackend(t *testing.T) {
+	for _, logout := range []bool{false, true} {
+		name := "lock"
+		if logout {
+			name = "logout"
+		}
+		t.Run(name, func(t *testing.T) {
+			requested := make(chan struct{}, 1)
+			release := make(chan struct{})
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				requested <- struct{}{}
+				<-release
+				_ = json.NewEncoder(w).Encode(syncclient.HealthResp{Status: "ok", Store: "local-file"})
+			}))
+			defer func() {
+				close(release)
+				server.Close()
+			}()
+
+			svc := newServiceWithCachePath(filepath.Join(t.TempDir(), "cache.json"))
+			svc.cache.ServerURL = server.URL
+			svc.client = syncclient.New(server.URL)
+			svc.cache.Email = "lock@example.com"
+			svc.cache.EncDEKPwd = "wrapped-dek"
+			svc.backendOnline = true
+			svc.backendStore = "local-file"
+			key := make([]byte, 32)
+			for i := range key {
+				key[i] = 42
+			}
+			svc.dek = key
+			svc.token = "session-token"
+			svc.items["item"] = decryptedEntry{Payload: ItemPayload{Password: "plaintext"}}
+
+			done := make(chan VaultState, 1)
+			go func() {
+				if logout {
+					done <- svc.Logout()
+				} else {
+					done <- svc.Lock()
+				}
+			}()
+			select {
+			case <-requested:
+				t.Fatal("local lock operation must not request backend health")
+			case state := <-done:
+				if state.Unlocked || state.ItemCount != 0 || !state.OfflineCached || state.Email != svc.cache.Email {
+					t.Fatalf("unexpected locked state: %+v", state)
+				}
+				if state.BackendStore != "local-file" {
+					t.Fatalf("lost last known backend store: %+v", state)
+				}
+			}
+			if svc.dek != nil || len(svc.items) != 0 {
+				t.Fatal("decrypted vault state was not cleared")
+			}
+			for _, b := range key {
+				if b != 0 {
+					t.Fatal("DEK buffer was not zeroed")
+				}
+			}
+			if logout && svc.token != "" || !logout && svc.token != "session-token" {
+				t.Fatal("unexpected session token after lock operation")
+			}
+		})
+	}
+}
+
+func TestGetStateRefreshesBackendHealth(t *testing.T) {
+	var online atomic.Bool
+	online.Store(true)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !online.Load() {
+			http.Error(w, "unavailable", http.StatusServiceUnavailable)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(syncclient.HealthResp{Status: "ok", Store: "local-file"})
+	}))
+	defer server.Close()
+	svc := newServiceWithCachePath(filepath.Join(t.TempDir(), "cache.json"))
+	svc.cache.ServerURL = server.URL
+	svc.client = syncclient.New(server.URL)
+	state := svc.GetState()
+	if !state.BackendOnline || state.BackendStore != "local-file" {
+		t.Fatalf("unexpected online state: %+v", state)
+	}
+	if state = svc.Lock(); !state.BackendOnline || state.BackendStore != "local-file" {
+		t.Fatalf("lock lost last known health: %+v", state)
+	}
+	online.Store(false)
+	if state = svc.GetState(); state.BackendOnline || state.BackendStore != "" {
+		t.Fatalf("unexpected offline state: %+v", state)
+	}
+	if state = svc.Logout(); state.BackendOnline || state.BackendStore != "" {
+		t.Fatalf("logout returned stale health: %+v", state)
+	}
+}
+
+func TestGetStateReturnsCurrentLocalState(t *testing.T) {
+	for _, switchServer := range []bool{false, true} {
+		name := "lock during health check"
+		if switchServer {
+			name = "switch server during health check"
+		}
+		t.Run(name, func(t *testing.T) {
+			requested := make(chan struct{})
+			release := make(chan struct{})
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				close(requested)
+				<-release
+				_ = json.NewEncoder(w).Encode(syncclient.HealthResp{Status: "ok", Store: "old-store"})
+			}))
+			defer server.Close()
+			var releaseOnce sync.Once
+			unblock := func() { releaseOnce.Do(func() { close(release) }) }
+			defer unblock()
+			svc := newServiceWithCachePath(filepath.Join(t.TempDir(), "cache.json"))
+			svc.cache.ServerURL = server.URL
+			svc.client = syncclient.New(server.URL)
+			svc.dek = make([]byte, 32)
+			svc.backendOnline = true
+			svc.backendStore = "old-store"
+			done := make(chan VaultState, 1)
+			go func() { done <- svc.GetState() }()
+			<-requested
+			if switchServer {
+				newRequested := make(chan struct{})
+				newRelease := make(chan struct{})
+				newServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					close(newRequested)
+					<-newRelease
+					http.Error(w, "unavailable", http.StatusServiceUnavailable)
+				}))
+				defer newServer.Close()
+				var newReleaseOnce sync.Once
+				unblockNew := func() { newReleaseOnce.Do(func() { close(newRelease) }) }
+				defer unblockNew()
+				switched := make(chan VaultState, 1)
+				go func() {
+					state, err := svc.SetServerURL(newServer.URL)
+					if err != nil {
+						t.Error(err)
+					}
+					switched <- state
+				}()
+				<-newRequested
+				if state := svc.Lock(); state.BackendOnline || state.BackendStore != "" {
+					t.Fatalf("switch retained old health: %+v", state)
+				}
+				unblockNew()
+				<-switched
+			} else {
+				svc.Lock()
+			}
+			unblock()
+			state := <-done
+			if state.Unlocked {
+				t.Fatal("health response returned pre-lock state")
+			}
+			if switchServer && (state.BackendOnline || state.BackendStore != "" || state.ServerURL == server.URL) {
+				t.Fatalf("old health response overwrote current server state: %+v", state)
+			}
+		})
+	}
+}
+
+func TestAuthenticationChecksHealthOnce(t *testing.T) {
+	for _, recoverVault := range []bool{false, true} {
+		name := "login"
+		if recoverVault {
+			name = "recover"
+		}
+		t.Run(name, func(t *testing.T) {
+			const password = "MasterPassword#2026"
+			const email = "auth@example.com"
+			salt, err := crypto.RandomBase64(16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			params := crypto.KDFParams{Algorithm: "argon2id", MemoryKiB: 1024, Iterations: 1, Parallelism: 1}
+			pwdKeys, err := crypto.DerivePasswordKeys(password, salt, params)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer crypto.ZeroBytes(pwdKeys.KEKPwd)
+			dek, err := crypto.GenerateDEK()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer crypto.ZeroBytes(dek)
+			wrapped, err := crypto.WrapDEK(dek, pwdKeys.KEKPwd)
+			if err != nil {
+				t.Fatal(err)
+			}
+			mnemonic, err := crypto.GenerateMnemonic12()
+			if err != nil {
+				t.Fatal(err)
+			}
+			recKeys, err := crypto.DeriveRecoveryKeys(mnemonic, salt)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer crypto.ZeroBytes(recKeys.KEKRec)
+			wrappedRec, err := crypto.WrapDEK(dek, recKeys.KEKRec)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			var healthRequests, listRequests atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				var response any
+				switch r.URL.Path {
+				case "/api/v1/auth/prelogin":
+					response = syncclient.PreloginResp{SaltKDF: salt, KDFParams: params}
+				case "/api/v1/auth/login":
+					response = syncclient.AuthResp{Token: "token", UserID: "user", Email: email, SaltKDF: salt, KDFParams: params, EncDEKPwd: wrapped}
+				case "/api/v1/auth/recover/init":
+					response = syncclient.RecoverInitResp{UserID: "user", SaltRecovery: salt, EncDEKRec: wrappedRec}
+				case "/api/v1/auth/recover/complete":
+					var req syncclient.RecoverCompleteReq
+					if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+						http.Error(w, err.Error(), http.StatusBadRequest)
+						return
+					}
+					response = syncclient.AuthResp{Token: "token", UserID: "user", Email: email, SaltKDF: req.NewSaltKDF, KDFParams: req.NewKDFParams, EncDEKPwd: req.NewEncDEKPwd}
+				case "/api/v1/vault/items":
+					listRequests.Add(1)
+					response = syncclient.ListItemsResp{Items: []syncclient.CloudItem{}, ServerNow: 123}
+				case "/api/v1/health":
+					healthRequests.Add(1)
+					response = syncclient.HealthResp{Status: "ok", Store: "local-file"}
+				default:
+					http.NotFound(w, r)
+					return
+				}
+				_ = json.NewEncoder(w).Encode(response)
+			}))
+			defer server.Close()
+			svc := newServiceWithCachePath(filepath.Join(t.TempDir(), "cache.json"))
+			svc.cache.ServerURL = server.URL
+			svc.client = syncclient.New(server.URL)
+			defer svc.Lock()
+			var state VaultState
+			if recoverVault {
+				state, err = svc.Recover(RecoverInput{Email: email, Mnemonic: mnemonic, NewMasterPassword: password})
+			} else {
+				state, err = svc.Login(LoginInput{Email: email, MasterPassword: password})
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !state.Unlocked || !state.BackendOnline || state.LastSyncedAt != 123 {
+				t.Fatalf("unexpected authenticated state: %+v", state)
+			}
+			if healthRequests.Load() != 1 || listRequests.Load() != 1 {
+				t.Fatalf("health requests = %d, list requests = %d; want one each", healthRequests.Load(), listRequests.Load())
+			}
+		})
 	}
 }
 

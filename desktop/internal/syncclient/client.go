@@ -9,12 +9,14 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"dial/desktop/internal/crypto"
 )
 
 type Client struct {
+	mu      sync.RWMutex
 	baseURL string
 	http    *http.Client
 }
@@ -27,10 +29,16 @@ func New(baseURL string) *Client {
 }
 
 func (c *Client) SetBaseURL(baseURL string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	c.baseURL = strings.TrimRight(strings.TrimSpace(baseURL), "/")
 }
 
-func (c *Client) BaseURL() string { return c.baseURL }
+func (c *Client) BaseURL() string {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.baseURL
+}
 
 type HealthResp struct {
 	Status string `json:"status"`
@@ -183,7 +191,8 @@ func (c *Client) SyncItems(ctx context.Context, token string, items []CloudItem)
 }
 
 func (c *Client) do(ctx context.Context, method, path, token string, body any, dst any) error {
-	if c.baseURL == "" {
+	baseURL := c.BaseURL()
+	if baseURL == "" {
 		return errors.New("cloud server URL is not configured")
 	}
 	var reader io.Reader
@@ -194,7 +203,7 @@ func (c *Client) do(ctx context.Context, method, path, token string, body any, d
 		}
 		reader = bytes.NewReader(raw)
 	}
-	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, reader)
+	req, err := http.NewRequestWithContext(ctx, method, baseURL+path, reader)
 	if err != nil {
 		return err
 	}
@@ -207,7 +216,7 @@ func (c *Client) do(ctx context.Context, method, path, token string, body any, d
 
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return fmt.Errorf("cannot reach cloud server (%s): %w", c.baseURL, err)
+		return fmt.Errorf("cannot reach cloud server (%s): %w", baseURL, err)
 	}
 	defer resp.Body.Close()
 

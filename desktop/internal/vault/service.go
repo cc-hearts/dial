@@ -144,14 +144,15 @@ type decryptedEntry struct {
 
 // Service is bound to MyGo and exposes zero-knowledge vault operations to the desktop UI.
 type Service struct {
-	mu           sync.RWMutex
-	client       *syncclient.Client
-	cachePath    string
-	cache        localCache
-	token        string
-	dek          []byte
-	items        map[string]decryptedEntry
-	backendStore string
+	mu            sync.RWMutex
+	client        *syncclient.Client
+	cachePath     string
+	cache         localCache
+	token         string
+	dek           []byte
+	items         map[string]decryptedEntry
+	backendOnline bool
+	backendStore  string
 }
 
 func NewService() *Service {
@@ -198,39 +199,39 @@ func (s *Service) saveCacheLocked() {
 	}
 }
 
+func (s *Service) stateLocked() VaultState {
+	return VaultState{
+		Unlocked:      len(s.dek) == 32,
+		Email:         s.cache.Email,
+		ServerURL:     s.cache.ServerURL,
+		BackendOnline: s.backendOnline,
+		BackendStore:  s.backendStore,
+		ItemCount:     len(s.items),
+		LastSyncedAt:  s.cache.LastSyncedAt,
+		OfflineCached: s.cache.EncDEKPwd != "",
+	}
+}
+
 // GetState returns the current vault lock state, account metadata, and cloud health.
 func (s *Service) GetState() VaultState {
 	s.mu.RLock()
 	serverURL := s.cache.ServerURL
-	email := s.cache.Email
-	unlocked := len(s.dek) == 32
-	itemCount := len(s.items)
-	lastSync := s.cache.LastSyncedAt
-	offlineCached := s.cache.EncDEKPwd != ""
 	s.mu.RUnlock()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
 	health, err := s.client.Health(ctx)
-	online := err == nil && health != nil && health.Status == "ok"
-	storeMode := ""
-	if online {
-		storeMode = health.Store
-		s.mu.Lock()
-		s.backendStore = storeMode
-		s.mu.Unlock()
-	}
 
-	return VaultState{
-		Unlocked:      unlocked,
-		Email:         email,
-		ServerURL:     serverURL,
-		BackendOnline: online,
-		BackendStore:  storeMode,
-		ItemCount:     itemCount,
-		LastSyncedAt:  lastSync,
-		OfflineCached: offlineCached,
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.cache.ServerURL == serverURL {
+		s.backendOnline = err == nil && health != nil && health.Status == "ok"
+		s.backendStore = ""
+		if s.backendOnline {
+			s.backendStore = health.Store
+		}
 	}
+	return s.stateLocked()
 }
 
 // SetServerURL updates the cloud backend endpoint (local Go server or Vercel deployment URL).
@@ -243,6 +244,10 @@ func (s *Service) SetServerURL(rawURL string) (VaultState, error) {
 		return VaultState{}, errors.New("server URL must start with http:// or https://")
 	}
 	s.mu.Lock()
+	if s.cache.ServerURL != cleaned {
+		s.backendOnline = false
+		s.backendStore = ""
+	}
 	s.cache.ServerURL = cleaned
 	s.client.SetBaseURL(cleaned)
 	s.saveCacheLocked()
@@ -399,10 +404,7 @@ func (s *Service) Login(input LoginInput) (VaultState, error) {
 	s.saveCacheLocked()
 	s.mu.Unlock()
 
-	if _, err := s.SyncNow(); err != nil {
-		return VaultState{}, err
-	}
-	return s.GetState(), nil
+	return s.SyncNow()
 }
 
 func (s *Service) tryOfflineUnlock(email, masterPassword string) error {
@@ -505,10 +507,7 @@ func (s *Service) Recover(input RecoverInput) (VaultState, error) {
 	s.saveCacheLocked()
 	s.mu.Unlock()
 
-	if _, err := s.SyncNow(); err != nil {
-		return VaultState{}, err
-	}
-	return s.GetState(), nil
+	return s.SyncNow()
 }
 
 // ChangeMasterPassword re-wraps DEK under a new master password without re-encrypting vault entries.
@@ -574,18 +573,18 @@ func (s *Service) ChangeMasterPassword(input ChangePasswordInput) error {
 // Lock zeroes the DEK and decrypted entries from RAM while preserving cached email/server settings.
 func (s *Service) Lock() VaultState {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	s.zeroMemoryLocked()
-	s.mu.Unlock()
-	return s.GetState()
+	return s.stateLocked()
 }
 
 // Logout locks the vault and drops the active session token.
 func (s *Service) Logout() VaultState {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	s.zeroMemoryLocked()
 	s.token = ""
-	s.mu.Unlock()
-	return s.GetState()
+	return s.stateLocked()
 }
 
 func (s *Service) zeroMemoryLocked() {
