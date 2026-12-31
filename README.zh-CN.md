@@ -12,7 +12,7 @@
 
 Go 1.27+ · React 19 · MyGo · 零知识加密 · MIT
 
-[English](./README.md) · 简体中文
+[English](./README.md) · 简体中文 · [落地页](./docs/)
 
 </div>
 
@@ -25,6 +25,41 @@ Go 1.27+ · React 19 · MyGo · 零知识加密 · MIT
 - **原生质感桌面端** — 基于 [MyGo](https://mygo.run)（Pure Go + 系统原生 WebView）与 **React 19 + shadcn/ui + Tailwind CSS** 构建，体积轻巧。
 - **真正零知识** — 主密码、12 词恢复助记词与所有条目均在本地完成派生与加解密，云端仅保存密文与封装后的密钥。
 - **零运维自托管** — 极简 Go 同步后端，开箱部署至 **Vercel Serverless Functions + Neon PostgreSQL**；本地开发零配置自动使用文件持久化。
+
+---
+
+## 落地页
+
+仓库内置了一个**纯静态落地页**，位于 [`docs/`](./docs/) 目录——纯 HTML + CSS + 原生 JavaScript，**无需构建、不请求任何外部 CDN**（离线也能打开，不泄露访客隐私）。包含中英双语页面、Liquid Glass 深浅色主题，以及可实时交互的 RFC 6238 TOTP 保险库预览。
+
+- **页面文件**：[`docs/index.html`](./docs/index.html)（English）· [`docs/zh-CN.html`](./docs/zh-CN.html)（简体中文）
+- **提示**：在 GitHub 网页里点击文件链接看到的是 HTML 源码；查看渲染后的网页请直接在浏览器本地打开，或按下方步骤开启 GitHub Pages。
+
+<div align="center">
+  <a href="./docs/zh-CN.html">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/screenshot-zh-dark.png" />
+      <source media="(prefers-color-scheme: light)" srcset="./docs/assets/screenshot-zh-light.png" />
+      <img src="./docs/assets/screenshot-zh-light.png" width="960" alt="Dial 落地页预览" />
+    </picture>
+  </a>
+</div>
+
+**本地预览**
+
+```bash
+# 直接用浏览器打开 docs/index.html 或 docs/zh-CN.html，或用本地 HTTP 服务：
+python3 -m http.server 8080 --directory docs
+# 也可以：npx serve docs
+# 打开 http://localhost:8080/zh-CN.html（中文）或 http://localhost:8080（英文）
+```
+
+**使用 GitHub Pages 免费发布（无需配置 CI）**
+
+1. 将 `docs/` 推送到 `master` 分支。
+2. 打开 **GitHub 仓库 → Settings → Pages → Build and deployment**。
+3. **Source** 选择 **Deploy from a branch**，分支选 `master`、目录选 **`/docs`**，点击 **Save**（仓库已附带 `docs/.nojekyll`）。
+4. 发布完成后即可通过 `https://cc-hearts.github.io/dial/zh-CN.html`（中文）和 `https://cc-hearts.github.io/dial/`（英文）访问。
 
 ---
 
@@ -114,6 +149,12 @@ node scripts/decrypt-backup.mjs ~/Desktop/dial-encrypted-backup-2026-12-29.json
 │   │   ├── syncclient/          # 云端同步 HTTP 客户端
 │   │   └── vault/               # Vault 核心服务与本地加密缓存
 │   └── src/                     # React 19 + TypeScript + shadcn/ui 前端界面
+├── docs/                        # 纯静态落地页（零构建、中英双语）
+│   ├── index.html               # 英文落地页
+│   ├── zh-CN.html               # 简体中文落地页
+│   ├── styles.css               # 共用 Liquid Glass 深浅色样式
+│   ├── script.js                # 主题切换、RFC 6238 TOTP 演示与复制交互
+│   └── assets/                  # 品牌图标与 README 预览截图
 └── scripts/
     └── decrypt-backup.mjs       # 零依赖离线备份解密脚本（Node ≥ 24.7）
 ```

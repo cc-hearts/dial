@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dial — 零知识密码与 2FA 动态码桌面保险库</title>
+    <meta
+      name="description"
+      content="Dial 是一款轻量级、零知识的个人密码与 2FA（TOTP）桌面保险库，支持 12 词 BIP-39 助记词恢复与自托管云同步。基于 Go、MyGo 与 React 19 构建。"
+    />
+    <meta name="theme-color" content="#f3f3f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121314" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Dial — 零知识密码与 2FA 动态码桌面保险库" />
+    <meta
+      property="og:description"
+      content="把密码与 30 秒动态验证码收进同一个原生质感桌面保险库。Argon2id + AES-256-GCM 信封加密，12 词 BIP-39 恢复，支持自托管同步。"
+    />
+    <link rel="icon" type="image/png" href="assets/logo.png" />
+    <link rel="alternate" hreflang="zh-CN" href="zh-CN.html" />
+    <link rel="alternate" hreflang="en" href="index.html" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("dial-landing-theme");
+          if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+        document.documentElement.classList.add("js");
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="nav container">
+      <div class="nav-inner glass">
+        <a class="nav-brand" href="#top" aria-label="Dial 首页">
+          <span class="brand-logo" style="width: 28px; height: 28px" aria-hidden="true">
+            <img class="logo-light" src="assets/logo.png" alt="" width="28" height="28" />
+            <img class="logo-dark" src="assets/logo-dark.png" alt="" width="28" height="28" />
+          </span>
+          <span>Dial</span>
+        </a>
+
+        <nav class="nav-links" aria-label="主导航">
+          <a href="#features">核心特性</a>
+          <a href="#security">零知识架构</a>
+          <a href="#quickstart">快速开始</a>
+          <a href="https://github.com/cc-hearts/dial/releases">版本发布</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a class="lang-btn" href="index.html" hreflang="en" data-lang-switch>English</a>
+          <button
+            class="icon-btn"
+            type="button"
+            data-theme-toggle
+            data-label-light="切换到浅色模式"
+            data-label-dark="切换到深色模式"
+            aria-label="切换深浅色主题"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+          </button>
+          <a class="icon-btn" href="https://github.com/cc-hearts/dial" aria-label="GitHub 仓库" target="_blank" rel="noopener noreferrer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" /></svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero container">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              开源 MIT · 真正零知识加密
+            </div>
+            <h1>
+              密码与动态码，<br />
+              <span class="muted-line">收进一枚表盘。</span>
+            </h1>
+            <p class="hero-sub">
+              Dial 把日常账号密码与 30 秒动态验证码（TOTP）收进同一个轻快、原生质感的桌面保险库。所有密钥派生与加解密均在本地完成，云端只保存密文。
+            </p>
+            <div class="hero-ctas">
+              <a class="btn btn-primary" href="#quickstart">
+                快速开始
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </a>
+              <a class="btn btn-secondary" href="https://github.com/cc-hearts/dial" target="_blank" rel="noopener noreferrer">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" /></svg>
+                在 GitHub 加星
+              </a>
+            </div>
+            <div class="hero-links">
+              <a href="https://github.com/cc-hearts/dial/releases" target="_blank" rel="noopener noreferrer">版本发布 ↗</a>
+              <a href="https://github.com/cc-hearts/dial/blob/master/README.zh-CN.md" target="_blank" rel="noopener noreferrer">使用文档 ↗</a>
+              <a href="#security">查看加密原理 ↓</a>
+            </div>
+            <div class="hero-tags" aria-label="技术栈">
+              <span class="tag-chip">Go 1.27+</span>
+              <span class="tag-chip">MyGo · 原生 WebView</span>
+              <span class="tag-chip">React 19</span>
+              <span class="tag-chip">Argon2id</span>
+              <span class="tag-chip">AES-256-GCM</span>
+              <span class="tag-chip">BIP-39</span>
+            </div>
+          </div>
+
+          <div class="stage">
+            <svg class="stage-rings" viewBox="0 0 460 460" fill="none" aria-hidden="true">
+              <circle cx="230" cy="230" r="210" stroke="currentColor" stroke-opacity="0.07" stroke-width="1" />
+              <circle cx="230" cy="230" r="160" stroke="currentColor" stroke-opacity="0.06" stroke-width="28" />
+              <circle cx="230" cy="230" r="112" stroke="currentColor" stroke-opacity="0.05" stroke-width="1" />
+            </svg>
+
+            <div class="mockup glass" id="vault-mockup">
+              <div class="mockup-bar">
+                <div class="traffic" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="mockup-bar-title">Dial 保险库</span>
+                <span class="mockup-bar-lock">DEK 仅在内存</span>
+              </div>
+              <div class="mockup-body">
+                <aside class="mockup-side">
+                  <div class="mockup-search">
+                    <span>搜索保险库…</span>
+                    <kbd>⌘K</kbd>
+                  </div>
+                  <div class="mockup-filters">
+                    <span class="active">#全部</span>
+                    <span>#开发</span>
+                    <span>★ 星标</span>
+                  </div>
+                  <div class="item-list" role="listbox" aria-label="示例保险库条目">
+                    <button
+                      type="button"
+                      class="item-row active"
+                      role="option"
+                      aria-selected="true"
+                      data-title="GitHub"
+                      data-user="octocat@example.com"
+                      data-pass="Tr0ub4dor&amp;3-Dial!"
+                      data-secret="JBSWY3DPEHPK3PXP"
+                      data-tag="TOTP · SHA1 · 6 位"
+                    >
+                      <span class="avatar">G</span>
+                      <span class="item-meta"><strong>GitHub</strong><small>octocat@example.com</small></span>
+                    </button>
+                    <button
+                      type="button"
+                      class="item-row"
+                      role="option"
+                      aria-selected="false"
+                      data-title="Notion"
+                      data-user="lan@example.com"
+                      data-pass="N0tion-Vault#2026"
+                      data-secret="GEZDGNBVGY3TQOJQ"
+                      data-tag="TOTP · SHA1 · 6 位"
+                    >
+                      <span class="avatar">N</span>
+                      <span class="item-meta"><strong>Notion</strong><small>lan@example.com</small></span>
+                    </button>
+                    <button
+                      type="button"
+                      class="item-row"
+                      role="option"
+                      aria-selected="false"
+                      data-title="Figma"
+                      data-user="design@example.com"
+                      data-pass="Fig-Figma!92kL"
+                      data-secret="ORK5MWYV4JZTOYJ2"
+                      data-tag="TOTP · SHA1 · 6 位"
+                    >
+                      <span class="avatar">F</span>
+                      <span class="item-meta"><strong>Figma</strong><small>design@example.com</small></span>
+                    </button>
+                    <button
+                      type="button"
+                      class="item-row"
+                      role="option"
+                      aria-selected="false"
+                      data-title="Cloudflare"
+                      data-user="ops@example.com"
+                      data-pass="Cf!ZeroTrust_8x"
+                      data-secret="KRSXG5CTMVRXEZLU"
+                      data-tag="TOTP · SHA1 · 6 位"
+                    >
+                      <span class="avatar">C</span>
+                      <span class="item-meta"><strong>Cloudflare</strong><small>ops@example.com</small></span>
+                    </button>
+                  </div>
+                </aside>
+
+                <div class="mockup-detail">
+                  <div class="detail-head">
+                    <span class="avatar" id="detail-avatar">G</span>
+                    <div>
+                      <h3 id="detail-title">GitHub</h3>
+                      <p id="detail-tag">TOTP · SHA1 · 6 位</p>
+                    </div>
+                    <span class="fav-star" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>
+                    </span>
+                  </div>
+
+                  <div>
+                    <span class="field-label">账号</span>
+                    <div class="field-box">
+                      <span class="field-value" id="detail-user">octocat@example.com</span>
+                      <div class="field-actions">
+                        <button
+                          type="button"
+                          class="mini-btn"
+                          data-copy-target="#detail-user"
+                          data-copied-label="已复制"
+                          aria-label="复制账号"
+                        >
+                          <span class="icon-default">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                          </span>
+                          <span class="icon-done" hidden>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="label-row">
+                      <label class="field-label" for="password-proxy">密码</label>
+                      <span class="clip-status" id="clip-status" data-template="{s} 秒后自动清空剪贴板" hidden></span>
+                    </div>
+                    <div class="field-box">
+                      <span class="field-value" id="detail-pass">••••••••••••••</span>
+                      <span id="password-proxy" data-password-source="" hidden></span>
+                      <div class="field-actions">
+                        <button type="button" class="mini-btn" data-reveal-pass aria-label="显示或隐藏密码" aria-pressed="false">
+                          <svg data-eye-open viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                          <svg data-eye-closed hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20" /></svg>
+                        </button>
+                        <button
+                          type="button"
+                          class="mini-btn"
+                          data-copy-target="#password-proxy"
+                          data-copied-label="已复制"
+                          data-clip-clear
+                          aria-label="复制密码"
+                        >
+                          <span class="icon-default">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                          </span>
+                          <span class="icon-done" hidden>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="totp-box">
+                    <div>
+                      <div class="totp-code" id="totp-code" data-totp-source="482910">482<span> </span>910</div>
+                      <div class="totp-sub">
+                        <span>本地离线计算 RFC 6238</span>
+                        <span>·</span>
+                        <button type="button" class="copy-inline" data-copy-target="#totp-code" data-copied-label="已复制 ✓">复制验证码</button>
+                      </div>
+                    </div>
+                    <div class="dial-ring" aria-hidden="true">
+                      <svg viewBox="0 0 48 48">
+                        <circle class="track" cx="24" cy="24" r="20" />
+                        <circle class="bar" cx="24" cy="24" r="20" />
+                      </svg>
+                      <span class="dial-secs" id="totp-secs">30</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="float-card glass float-top">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg>
+              <div>
+                零知识云同步
+                <small>服务端只存密文</small>
+              </div>
+            </div>
+            <div class="float-card glass float-bottom">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" /></svg>
+              <div>
+                12 词恢复钥匙
+                <small>带校验位 BIP-39 助记词</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container" aria-label="密码学原语">
+        <div class="spec-strip glass">
+          <div class="spec-cell"><code>Argon2id</code><span>64 MiB 内存 · 3 轮迭代 · 1 并发</span></div>
+          <div class="spec-cell"><code>AES-256-GCM</code><span>96 位随机 Nonce + AAD 绑定</span></div>
+          <div class="spec-cell"><code>HKDF-SHA256</code><span>分域隔离的密钥派生</span></div>
+          <div class="spec-cell"><code>BIP-39 · 12 词</code><span>128 位熵，带校验位可核对</span></div>
+          <div class="spec-cell"><code>RFC 6238 TOTP</code><span>SHA1 / 256 / 512，100% 本地离线</span></div>
+        </div>
+      </section>
+
+      <section class="section container" id="features">
+        <div class="section-head reveal">
+          <div class="section-kicker">Why Dial</div>
+          <h2>功能恰到好处，数据只属于你。</h2>
+          <p>可自托管、离线可用，从设计上保证明文密码永远不离开本地内存。</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card glass reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2M9 2h6" /></svg>
+            </div>
+            <h3>密码与 2FA 统一管理</h3>
+            <p>同一条目内管理登录凭据与 TOTP 动态码（SHA1/256/512，6/8 位），内置 30 秒环形倒计时与一键复制。</p>
+          </article>
+
+          <article class="feature-card glass reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M3 5h18M19 3v18M21 19H3M3 9h4M17 15h4M3 15h4M17 9h4" /></svg>
+            </div>
+            <h3><code>otpauth://</code> 一键导入</h3>
+            <p>直接粘贴标准 <code>otpauth://totp/...</code> 链接，自动识别并填充站点名、账号、Base32 密钥及算法参数。</p>
+          </article>
+
+          <article class="feature-card glass reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1M12 15v3" /></svg>
+            </div>
+            <h3>12 词 BIP-39 恢复钥匙</h3>
+            <p>支持离线应急卡导出与抄写抽查。忘记主密码时本地解封原 DEK 并重设密码，云端密文无需重加密。</p>
+          </article>
+
+          <article class="feature-card glass reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 2 4 4-3 3-4-4 3-3ZM14.5 5.5l-11 11L2 22l5.5-1.5 11-11" /></svg>
+            </div>
+            <h3>强密码生成与防混淆</h3>
+            <p>基于 <code>crypto/rand</code> 生成强密码，彩色区分 <code>0/O</code> 与 <code>1/l</code>，内置强度评估与复制后 20 秒自动清空剪贴板。</p>
+          </article>
+
+          <article class="feature-card glass reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" /></svg>
+            </div>
+            <h3>离线可用 &amp; 加密快照</h3>
+            <p>本地保留加密缓存，断网也可解锁查看密码并离线计算动态码；随时导出零明文 JSON 加密备份。</p>
+          </article>
+
+          <article class="feature-card glass reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h8M7 16h10M18 12h.01M6 12h.01" /></svg>
+            </div>
+            <h3>键盘优先桌面交互</h3>
+            <p>Liquid Glass 浅色 / 深色双主题、<code>⌘K / Ctrl+K</code> 即时搜索、<code>⌘N / Ctrl+N</code> 快速新建、<code>#标签</code> 筛选与星标收藏。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section container" id="security">
+        <div class="section-head reveal">
+          <div class="section-kicker">零知识加密架构</div>
+          <h2>密钥留在本地内存，云端只收密文。</h2>
+          <p>信封加密加分域密钥派生：即使同步服务器被攻破，攻击者拿到的也只是无法解密的密文块。</p>
+        </div>
+
+        <div class="zk-panel glass reveal">
+          <div class="boundary-grid">
+            <div class="zone zone-local">
+              <div class="zone-head">
+                <h3>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
+                  你的设备（明文与密钥）
+                </h3>
+                <span class="zone-badge">可信边界</span>
+              </div>
+
+              <div class="flow-rows">
+                <div class="flow-row">
+                  <span class="flow-node">主密码</span>
+                  <span class="flow-arrow">→</span>
+                  <span class="flow-node mono">Argon2id</span>
+                  <span class="flow-arrow">→</span>
+                  <span class="flow-node mono">HKDF-SHA256</span>
+                  <div class="flow-caption">派生 <code>KEK_pwd</code>（仅留内存，封装 DEK 副本 1）与 <code>AuthHash</code>（服务端二次 bcrypt）。</div>
+                </div>
+                <div class="flow-row">
+                  <span class="flow-node">12 词 BIP-39</span>
+                  <span class="flow-arrow">→</span>
+                  <span class="flow-node mono">BIP39 Seed</span>
+                  <span class="flow-arrow">→</span>
+                  <span class="flow-node mono">HKDF-SHA256</span>
+                  <div class="flow-caption">派生 <code>KEK_rec</code>（封装 DEK 副本 2）与 <code>RecoveryAuthHash</code>（证明恢复所有权）。</div>
+                </div>
+                <div class="flow-row">
+                  <span class="flow-node mono ram">DEK（内存中解封）</span>
+                  <span class="flow-arrow">→</span>
+                  <span class="flow-node mono ram">AES-256-GCM</span>
+                  <div class="flow-caption">锁定保险库时通过 <code>ZeroBytes</code> 立即擦除内存中的原始 DEK 与明文条目。</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="zone">
+              <div class="zone-head">
+                <h3>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0" /></svg>
+                  云端同步后端
+                </h3>
+                <span class="zone-badge cloud">零信任存储</span>
+              </div>
+
+              <div class="cloud-list">
+                <div class="cloud-item">
+                  <code>bcrypt(AuthHash)</code>
+                  <span class="never-pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                    原始主密码
+                  </span>
+                </div>
+                <div class="cloud-item">
+                  <code>encDekPwd / encDekRec</code>
+                  <span class="never-pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                    明文 DEK
+                  </span>
+                </div>
+                <div class="cloud-item">
+                  <code>ciphertext + nonce</code>
+                  <span class="never-pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                    可读条目明文
+                  </span>
+                </div>
+                <div class="cloud-item">
+                  <code>AAD = userId:itemId</code>
+                  <span style="font-size: 11px; color: var(--success)">防跨用户调包</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="crypto-table-wrap">
+            <table class="crypto-table">
+              <thead>
+                <tr><th>层级</th><th>算法 / 标准</th><th>安全保证</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>主密码派生</td><td><code>Argon2id</code>（64 MiB、3 轮、1 并发）</td><td>抗 GPU / ASIC 暴力破解</td></tr>
+                <tr><td>密钥隔离</td><td><code>HKDF-SHA256</code></td><td>原始主密码与 KEK 永不发往服务端</td></tr>
+                <tr><td>恢复钥匙</td><td><code>BIP-39</code>（128 位 / 12 个英文单词）</td><td>带校验位、易抄写，无区块链依赖</td></tr>
+                <tr><td>数据加密</td><td><code>AES-256-GCM</code></td><td>每条独立 96 位随机 Nonce + <code>userId:itemId</code> AAD</td></tr>
+                <tr><td>动态密码</td><td><code>RFC 6238 TOTP</code></td><td>100% 本地 Go 离线计算</td></tr>
+                <tr><td>内存安全</td><td>锁定时 <code>ZeroBytes</code></td><td>立即擦除内存中的原始 DEK 与明文条目</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="backup-banner glass reveal">
+          <div>
+            <h3>零明文备份，离线可独立验证</h3>
+            <p>导出的加密 JSON 快照只含密文与被封装的密钥。使用主密码和 Node.js ≥ 24.7 即可离线解密，无需安装任何 npm 依赖。</p>
+          </div>
+          <div class="backup-cmd">
+            <span>node scripts/decrypt-backup.mjs backup.json</span>
+            <button type="button" data-copy="node scripts/decrypt-backup.mjs backup.json" data-copied-label="已复制">复制</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section container" id="quickstart">
+        <div class="section-head reveal">
+          <div class="section-kicker">快速开始与自托管</div>
+          <h2>几分钟本地跑起来，整套栈都由你掌控。</h2>
+          <p>只需 Go 与 Bun 两个前置环境；同步后端零配置即可使用本地 JSON 文件持久化。</p>
+        </div>
+
+        <div class="release-note reveal">
+          <div>
+            <strong>关于预编译安装包：</strong>当前 Releases 仅提供源码归档，暂未附带安装程序。你可以按下方命令直接运行，或通过 <code>bun run build</code> 在本地打包原生应用。
+          </div>
+          <a href="https://github.com/cc-hearts/dial/releases" target="_blank" rel="noopener noreferrer">查看 Releases →</a>
+        </div>
+
+        <div class="hero-tags reveal" style="margin-bottom: 20px">
+          <span class="tag-chip">环境要求：Go 1.27.3+</span>
+          <span class="tag-chip">环境要求：Bun 1.1+</span>
+        </div>
+
+        <div class="quick-grid">
+          <div class="term-card glass reveal">
+            <div class="term-head">
+              <h3>1. 启动 Go 云端后端</h3>
+              <button type="button" class="copy-btn" data-copy="git clone https://github.com/cc-hearts/dial.git&#10;cd dial/backend&#10;go run ./cmd/server" data-copied-label="已复制">复制</button>
+            </div>
+            <pre class="term-body"><code><span class="prompt">$</span> git clone https://github.com/cc-hearts/dial.git
+<span class="prompt">$</span> cd dial/backend
+<span class="prompt">$</span> go run ./cmd/server
+<span class="cmt"># 监听 http://127.0.0.1:8787 (store=local-file)
+# 无需 DATABASE_URL，密文自动持久化到 ./data/dial-cloud.json</span></code></pre>
+          </div>
+
+          <div class="term-card glass reveal">
+            <div class="term-head">
+              <h3>2. 运行与打包桌面客户端</h3>
+              <button type="button" class="copy-btn" data-copy="cd desktop&#10;bun install&#10;bun run dev" data-copied-label="已复制">复制</button>
+            </div>
+            <pre class="term-body"><code><span class="prompt">$</span> cd desktop
+<span class="prompt">$</span> bun install
+<span class="prompt">$</span> bun run dev
+<span class="cmt"># MyGo 自动编译原生程序并启动 Vite 热更新</span>
+<span class="prompt">$</span> bun run build
+<span class="cmt"># 独立应用输出至 desktop/build/（.app / .dmg / 原生可执行文件）</span></code></pre>
+          </div>
+        </div>
+
+        <div class="selfhost-strip glass reveal">
+          <div>
+            <h3>零运维云同步：Vercel Serverless + Neon PostgreSQL</h3>
+            <p>把 <code>backend/</code> 部署到 Vercel，将 <code>DATABASE_URL</code> 指向 Neon，然后在 Dial 登录页左下角「切换节点」或「设置」中填入你的云端地址。</p>
+          </div>
+          <div class="selfhost-env">
+            <code>DATABASE_URL</code>
+            <code>TOKEN_SECRET</code>
+            <code>ALLOWED_ORIGINS</code>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/cc-hearts/dial/blob/master/README.zh-CN.md" target="_blank" rel="noopener noreferrer">部署指南 →</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section container">
+        <div class="cta-card glass reveal">
+          <span class="brand-logo" style="width: 56px; height: 56px" aria-hidden="true">
+            <img class="logo-light" src="assets/logo.png" alt="" width="56" height="56" />
+            <img class="logo-dark" src="assets/logo-dark.png" alt="" width="56" height="56" />
+          </span>
+          <h2>掌控你的保险库，审计每一行代码。</h2>
+          <p>MIT 开源协议，Go + React 构建，代码精炼到一个下午就能读完。欢迎 Star、提 Issue 或立即动手构建。</p>
+          <div class="cta-buttons">
+            <a class="btn btn-primary" href="https://github.com/cc-hearts/dial" target="_blank" rel="noopener noreferrer">前往 GitHub</a>
+            <a class="btn btn-secondary" href="https://github.com/cc-hearts/dial/releases" target="_blank" rel="noopener noreferrer">浏览 Releases</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>Dial · 零知识密码与 2FA 桌面保险库 · MIT 开源协议</span>
+        <div class="footer-links">
+          <a href="index.html" hreflang="en" data-lang-switch>English</a>
+          <a href="zh-CN.html">简体中文</a>
+          <a href="https://github.com/cc-hearts/dial" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/cc-hearts/dial/issues" target="_blank" rel="noopener noreferrer">问题反馈</a>
+          <a href="#top">回到顶部 ↑</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -12,7 +12,7 @@
 
 Go 1.27+ · React 19 · MyGo · Zero-Knowledge · MIT
 
-English · [简体中文](./README.zh-CN.md)
+English · [简体中文](./README.zh-CN.md) · [Landing Page](./docs/)
 
 </div>
 
@@ -25,6 +25,41 @@ English · [简体中文](./README.zh-CN.md)
 - **Native-feeling desktop app** — Built with [MyGo](https://mygo.run) (Pure Go + OS WebView) and **React 19 + shadcn/ui + Tailwind CSS**.
 - **True zero-knowledge** — Master passwords, 12-word recovery phrases, and vault entries are derived and encrypted locally. The sync backend only ever sees authenticated ciphertexts and wrapped keys.
 - **Zero-ops self-hosting** — Minimal Go API ready for **Vercel Serverless Functions + Neon PostgreSQL**, with automatic local JSON persistence for development.
+
+---
+
+## Landing Page
+
+The repository ships a **pure static landing page** in [`docs/`](./docs/) — plain HTML + CSS + vanilla JS, **zero build step and zero external CDN requests** (works offline and respects visitor privacy). It includes bilingual pages, Liquid Glass light/dark themes, and an interactive RFC 6238 TOTP vault preview.
+
+- **Pages**: [`docs/index.html`](./docs/index.html) (English) · [`docs/zh-CN.html`](./docs/zh-CN.html) (简体中文)
+- **Note**: GitHub's repository file view shows HTML source. Open the files locally or enable GitHub Pages below to view the rendered site.
+
+<div align="center">
+  <a href="./docs/index.html">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/screenshot-en-dark.png" />
+      <source media="(prefers-color-scheme: light)" srcset="./docs/assets/screenshot-en-light.png" />
+      <img src="./docs/assets/screenshot-en-light.png" width="960" alt="Dial Landing Page Preview" />
+    </picture>
+  </a>
+</div>
+
+**Local preview**
+
+```bash
+# Open docs/index.html or docs/zh-CN.html directly in a browser, or serve over HTTP:
+python3 -m http.server 8080 --directory docs
+# or: npx serve docs
+# http://localhost:8080 (English) · http://localhost:8080/zh-CN.html (简体中文)
+```
+
+**Publish with GitHub Pages (no CI workflow required)**
+
+1. Push `docs/` to `master`.
+2. Open **GitHub repo → Settings → Pages → Build and deployment**.
+3. Under **Source**, choose **Deploy from a branch**, select branch `master` and folder **`/docs`**, then click **Save** (`docs/.nojekyll` is already included).
+4. Once deployed, the site is live at `https://cc-hearts.github.io/dial/` (English) and `https://cc-hearts.github.io/dial/zh-CN.html` (简体中文).
 
 ---
 
@@ -114,6 +149,12 @@ Algorithm (matches `desktop/internal/crypto/crypto.go`):
 │   │   ├── syncclient/          # Cloud sync HTTP client
 │   │   └── vault/               # Vault service & encrypted local cache
 │   └── src/                     # React 19 + TypeScript + shadcn/ui frontend
+├── docs/                        # Pure static landing page (zero build, bilingual)
+│   ├── index.html               # English landing page
+│   ├── zh-CN.html               # Simplified Chinese landing page
+│   ├── styles.css               # Shared Liquid Glass light/dark styles
+│   ├── script.js                # Theme toggle, RFC 6238 TOTP demo, copy helpers
+│   └── assets/                  # Logos & README preview screenshots
 └── scripts/
     └── decrypt-backup.mjs       # Zero-dependency offline backup decryptor (Node ≥ 24.7)
 ```
