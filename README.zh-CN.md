@@ -154,6 +154,7 @@ node scripts/decrypt-backup.mjs ~/Desktop/dial-encrypted-backup-2026-12-29.json
 │   ├── zh-CN.html               # 简体中文落地页
 │   ├── styles.css               # 共用 Liquid Glass 深浅色样式
 │   ├── script.js                # 主题切换、RFC 6238 TOTP 演示与复制交互
+│   ├── shader.js                # WebGL 绸缎流光 Shader
 │   └── assets/                  # 品牌图标与 README 预览截图
 └── scripts/
     └── decrypt-backup.mjs       # 零依赖离线备份解密脚本（Node ≥ 24.7）

@@ -3,19 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Dial — Zero-Knowledge Password &amp; 2FA Desktop Vault</title>
+    <title>Dial — Zero-Knowledge Password &amp; 2FA Vault</title>
     <meta
       name="description"
-      content="Dial is a lightweight, zero-knowledge password and 2FA (TOTP) desktop vault with 12-word BIP-39 recovery and self-hostable sync. Built with Go, MyGo and React 19."
+      content="Dial is a local-first desktop password & 2FA vault. Only ciphertext leaves your device. 12-word recovery and self-hosted sync."
     />
     <meta name="theme-color" content="#f3f3f0" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#121314" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Dial — Zero-Knowledge Password &amp; 2FA Desktop Vault" />
-    <meta
-      property="og:description"
-      content="Passwords and 30-second 2FA codes in one native desktop vault. Argon2id + AES-256-GCM envelope encryption, 12-word BIP-39 recovery, self-hostable sync."
-    />
+    <meta property="og:title" content="Dial — Passwords & 2FA. Zero-knowledge." />
+    <meta property="og:description" content="A local-first desktop vault. Only ciphertext leaves your device." />
     <link rel="icon" type="image/png" href="assets/logo.png" />
     <link rel="alternate" hreflang="en" href="index.html" />
     <link rel="alternate" hreflang="zh-CN" href="zh-CN.html" />
@@ -43,7 +40,7 @@
 
         <nav class="nav-links" aria-label="Primary">
           <a href="#features">Features</a>
-          <a href="#security">Zero-Knowledge</a>
+          <a href="#security">Security</a>
           <a href="#quickstart">Quick Start</a>
           <a href="https://github.com/cc-hearts/dial/releases">Releases</a>
         </nav>
@@ -69,252 +66,217 @@
     </header>
 
     <main id="top">
-      <section class="hero container">
-        <div class="hero-grid">
-          <div>
-            <div class="eyebrow">
-              <span class="eyebrow-dot"></span>
-              Open Source · MIT · True Zero-Knowledge
-            </div>
-            <h1>
-              Passwords &amp; 2FA.<br />
-              <span class="muted-line">Zero cloud trust.</span>
-            </h1>
-            <p class="hero-sub">
-              Dial brings everyday logins and 30-second TOTP codes into a single, fast, native-feeling
-              desktop vault. Everything is derived and encrypted on your device—your cloud only ever
-              stores ciphertext.
-            </p>
-            <div class="hero-ctas">
-              <a class="btn btn-primary" href="#quickstart">
-                Get Started
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-              </a>
-              <a class="btn btn-secondary" href="https://github.com/cc-hearts/dial" target="_blank" rel="noopener noreferrer">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" /></svg>
-                Star on GitHub
-              </a>
-            </div>
-            <div class="hero-links">
-              <a href="https://github.com/cc-hearts/dial/releases" target="_blank" rel="noopener noreferrer">Releases ↗</a>
-              <a href="https://github.com/cc-hearts/dial/blob/master/README.md" target="_blank" rel="noopener noreferrer">Documentation ↗</a>
-              <a href="#security">Audit the encryption ↓</a>
-            </div>
-            <div class="hero-tags" aria-label="Technology stack">
-              <span class="tag-chip">Go 1.27+</span>
-              <span class="tag-chip">MyGo · OS WebView</span>
-              <span class="tag-chip">React 19</span>
-              <span class="tag-chip">Argon2id</span>
-              <span class="tag-chip">AES-256-GCM</span>
-              <span class="tag-chip">BIP-39</span>
-            </div>
-          </div>
+      <div class="hero-section">
+        <canvas
+          class="hero-shader"
+          data-dial-shader="surface"
+          data-left-fade="1"
+          aria-hidden="true"
+        ></canvas>
 
-          <div class="stage">
-            <svg class="stage-rings" viewBox="0 0 460 460" fill="none" aria-hidden="true">
-              <circle cx="230" cy="230" r="210" stroke="currentColor" stroke-opacity="0.07" stroke-width="1" />
-              <circle cx="230" cy="230" r="160" stroke="currentColor" stroke-opacity="0.06" stroke-width="28" />
-              <circle cx="230" cy="230" r="112" stroke="currentColor" stroke-opacity="0.05" stroke-width="1" />
-            </svg>
-
-            <div class="mockup glass" id="vault-mockup">
-              <div class="mockup-bar">
-                <div class="traffic" aria-hidden="true"><span></span><span></span><span></span></div>
-                <span class="mockup-bar-title">Dial — Vault</span>
-                <span class="mockup-bar-lock">DEK in RAM</span>
+        <section class="hero container">
+          <div class="hero-grid">
+            <div>
+              <div class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                Zero-knowledge · MIT
               </div>
-              <div class="mockup-body">
-                <aside class="mockup-side">
-                  <div class="mockup-search">
-                    <span>Search vault…</span>
-                    <kbd>⌘K</kbd>
-                  </div>
-                  <div class="mockup-filters">
-                    <span class="active">#all</span>
-                    <span>#dev</span>
-                    <span>★ favorites</span>
-                  </div>
-                  <div class="item-list" role="listbox" aria-label="Sample vault items">
-                    <button
-                      type="button"
-                      class="item-row active"
-                      role="option"
-                      aria-selected="true"
-                      data-title="GitHub"
-                      data-user="octocat@example.com"
-                      data-pass="Tr0ub4dor&amp;3-Dial!"
-                      data-secret="JBSWY3DPEHPK3PXP"
-                      data-tag="TOTP · SHA1 · 6 digits"
-                    >
-                      <span class="avatar">G</span>
-                      <span class="item-meta"><strong>GitHub</strong><small>octocat@example.com</small></span>
-                    </button>
-                    <button
-                      type="button"
-                      class="item-row"
-                      role="option"
-                      aria-selected="false"
-                      data-title="Notion"
-                      data-user="lan@example.com"
-                      data-pass="N0tion-Vault#2026"
-                      data-secret="GEZDGNBVGY3TQOJQ"
-                      data-tag="TOTP · SHA1 · 6 digits"
-                    >
-                      <span class="avatar">N</span>
-                      <span class="item-meta"><strong>Notion</strong><small>lan@example.com</small></span>
-                    </button>
-                    <button
-                      type="button"
-                      class="item-row"
-                      role="option"
-                      aria-selected="false"
-                      data-title="Figma"
-                      data-user="design@example.com"
-                      data-pass="Fig-Figma!92kL"
-                      data-secret="ORK5MWYV4JZTOYJ2"
-                      data-tag="TOTP · SHA1 · 6 digits"
-                    >
-                      <span class="avatar">F</span>
-                      <span class="item-meta"><strong>Figma</strong><small>design@example.com</small></span>
-                    </button>
-                    <button
-                      type="button"
-                      class="item-row"
-                      role="option"
-                      aria-selected="false"
-                      data-title="Cloudflare"
-                      data-user="ops@example.com"
-                      data-pass="Cf!ZeroTrust_8x"
-                      data-secret="KRSXG5CTMVRXEZLU"
-                      data-tag="TOTP · SHA1 · 6 digits"
-                    >
-                      <span class="avatar">C</span>
-                      <span class="item-meta"><strong>Cloudflare</strong><small>ops@example.com</small></span>
-                    </button>
-                  </div>
-                </aside>
+              <h1>
+                Passwords &amp; 2FA.<br />
+                <span class="muted-line">Zero-knowledge.</span>
+              </h1>
+              <p class="hero-sub">A local-first desktop vault with 12-word recovery.</p>
+              <div class="hero-ctas">
+                <a class="btn btn-primary" href="#quickstart">
+                  Get Started
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </a>
+                <a class="btn btn-secondary" href="https://github.com/cc-hearts/dial" target="_blank" rel="noopener noreferrer">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" /></svg>
+                  GitHub
+                </a>
+              </div>
+            </div>
 
-                <div class="mockup-detail">
-                  <div class="detail-head">
-                    <span class="avatar" id="detail-avatar">G</span>
+            <div class="stage">
+              <div class="mockup glass" id="vault-mockup">
+                <div class="mockup-bar">
+                  <div class="traffic" aria-hidden="true"><span></span><span></span><span></span></div>
+                  <span class="mockup-bar-title">Dial</span>
+                  <span class="mockup-bar-lock">Unlocked</span>
+                </div>
+                <div class="mockup-body">
+                  <aside class="mockup-side">
+                    <div class="mockup-search">
+                      <span>Search</span>
+                      <kbd>⌘K</kbd>
+                    </div>
+                    <div class="mockup-filters">
+                      <span class="active">All</span>
+                      <span>#dev</span>
+                    </div>
+                    <div class="item-list" role="listbox" aria-label="Sample vault items">
+                      <button
+                        type="button"
+                        class="item-row active"
+                        role="option"
+                        aria-selected="true"
+                        data-title="GitHub"
+                        data-user="octocat@example.com"
+                        data-pass="Tr0ub4dor&amp;3-Dial!"
+                        data-secret="JBSWY3DPEHPK3PXP"
+                        data-tag="SHA1 · 6 digits"
+                      >
+                        <span class="avatar">G</span>
+                        <span class="item-meta"><strong>GitHub</strong><small>octocat@example.com</small></span>
+                      </button>
+                      <button
+                        type="button"
+                        class="item-row"
+                        role="option"
+                        aria-selected="false"
+                        data-title="Notion"
+                        data-user="lan@example.com"
+                        data-pass="N0tion-Vault#2026"
+                        data-secret="GEZDGNBVGY3TQOJQ"
+                        data-tag="SHA1 · 6 digits"
+                      >
+                        <span class="avatar">N</span>
+                        <span class="item-meta"><strong>Notion</strong><small>lan@example.com</small></span>
+                      </button>
+                      <button
+                        type="button"
+                        class="item-row"
+                        role="option"
+                        aria-selected="false"
+                        data-title="Figma"
+                        data-user="design@example.com"
+                        data-pass="Fig-Figma!92kL"
+                        data-secret="ORK5MWYV4JZTOYJ2"
+                        data-tag="SHA1 · 6 digits"
+                      >
+                        <span class="avatar">F</span>
+                        <span class="item-meta"><strong>Figma</strong><small>design@example.com</small></span>
+                      </button>
+                      <button
+                        type="button"
+                        class="item-row"
+                        role="option"
+                        aria-selected="false"
+                        data-title="Cloudflare"
+                        data-user="ops@example.com"
+                        data-pass="Cf!ZeroTrust_8x"
+                        data-secret="KRSXG5CTMVRXEZLU"
+                        data-tag="SHA1 · 6 digits"
+                      >
+                        <span class="avatar">C</span>
+                        <span class="item-meta"><strong>Cloudflare</strong><small>ops@example.com</small></span>
+                      </button>
+                    </div>
+                  </aside>
+
+                  <div class="mockup-detail">
+                    <div class="detail-head">
+                      <span class="avatar" id="detail-avatar">G</span>
+                      <div>
+                        <h3 id="detail-title">GitHub</h3>
+                        <p id="detail-tag">SHA1 · 6 digits</p>
+                      </div>
+                      <span class="fav-star" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>
+                      </span>
+                    </div>
+
                     <div>
-                      <h3 id="detail-title">GitHub</h3>
-                      <p id="detail-tag">TOTP · SHA1 · 6 digits</p>
-                    </div>
-                    <span class="fav-star" aria-hidden="true">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>
-                    </span>
-                  </div>
-
-                  <div>
-                    <span class="field-label">Username</span>
-                    <div class="field-box">
-                      <span class="field-value" id="detail-user">octocat@example.com</span>
-                      <div class="field-actions">
-                        <button
-                          type="button"
-                          class="mini-btn"
-                          data-copy-target="#detail-user"
-                          data-copied-label="Copied"
-                          aria-label="Copy username"
-                        >
-                          <span class="icon-default">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
-                          </span>
-                          <span class="icon-done" hidden>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
-                          </span>
-                        </button>
+                      <span class="field-label">Username</span>
+                      <div class="field-box">
+                        <span class="field-value" id="detail-user">octocat@example.com</span>
+                        <div class="field-actions">
+                          <button type="button" class="mini-btn" data-copy-target="#detail-user" data-copied-label="Copied" aria-label="Copy username">
+                            <span class="icon-default">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                            </span>
+                            <span class="icon-done" hidden>
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                            </span>
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div>
-                    <div class="label-row">
-                      <label class="field-label" for="password-proxy">Password</label>
-                      <span class="clip-status" id="clip-status" data-template="Clipboard clears in {s}s" hidden></span>
-                    </div>
-                    <div class="field-box">
-                      <span class="field-value" id="detail-pass">••••••••••••••</span>
-                      <span id="password-proxy" data-password-source="" hidden></span>
-                      <div class="field-actions">
-                        <button type="button" class="mini-btn" data-reveal-pass aria-label="Show or hide password" aria-pressed="false">
-                          <svg data-eye-open viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
-                          <svg data-eye-closed hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20" /></svg>
-                        </button>
-                        <button
-                          type="button"
-                          class="mini-btn"
-                          data-copy-target="#password-proxy"
-                          data-copied-label="Copied"
-                          data-clip-clear
-                          aria-label="Copy password"
-                        >
-                          <span class="icon-default">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
-                          </span>
-                          <span class="icon-done" hidden>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="totp-box">
                     <div>
-                      <div class="totp-code" id="totp-code" data-totp-source="482910">482<span> </span>910</div>
-                      <div class="totp-sub">
-                        <span>Offline RFC 6238</span>
-                        <span>·</span>
-                        <button type="button" class="copy-inline" data-copy-target="#totp-code" data-copied-label="Copied ✓">Copy code</button>
+                      <div class="label-row">
+                        <label class="field-label" for="password-proxy">Password</label>
+                        <span class="clip-status" id="clip-status" data-template="Clears in {s}s" hidden></span>
+                      </div>
+                      <div class="field-box">
+                        <span class="field-value" id="detail-pass">••••••••••••••</span>
+                        <span id="password-proxy" data-password-source="" hidden></span>
+                        <div class="field-actions">
+                          <button type="button" class="mini-btn" data-reveal-pass aria-label="Show or hide password" aria-pressed="false">
+                            <svg data-eye-open viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                            <svg data-eye-closed hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20" /></svg>
+                          </button>
+                          <button type="button" class="mini-btn" data-copy-target="#password-proxy" data-copied-label="Copied" data-clip-clear aria-label="Copy password">
+                            <span class="icon-default">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                            </span>
+                            <span class="icon-done" hidden>
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                            </span>
+                          </button>
+                        </div>
                       </div>
                     </div>
-                    <div class="dial-ring" aria-hidden="true">
-                      <svg viewBox="0 0 48 48">
-                        <circle class="track" cx="24" cy="24" r="20" />
-                        <circle class="bar" cx="24" cy="24" r="20" />
-                      </svg>
-                      <span class="dial-secs" id="totp-secs">30</span>
+
+                    <div class="totp-box">
+                      <div>
+                        <div class="totp-code" id="totp-code" data-totp-source="482910">482<span> </span>910</div>
+                        <div class="totp-sub">
+                          <span>2FA</span>
+                          <span>·</span>
+                          <button type="button" class="copy-inline" data-copy-target="#totp-code" data-copied-label="Copied ✓">Copy</button>
+                        </div>
+                      </div>
+                      <div class="dial-ring" aria-hidden="true">
+                        <svg viewBox="0 0 48 48">
+                          <circle class="track" cx="24" cy="24" r="20" />
+                          <circle class="bar" cx="24" cy="24" r="20" />
+                        </svg>
+                        <span class="dial-secs" id="totp-secs">30</span>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div class="float-card glass float-top">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg>
-              <div>
-                Zero-Knowledge Sync
-                <small>Server stores ciphertext only</small>
+              <div class="float-card glass float-top">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg>
+                <div>Ciphertext only</div>
               </div>
-            </div>
-            <div class="float-card glass float-bottom">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" /></svg>
-              <div>
-                12-Word Recovery
-                <small>Checksummed BIP-39 phrase</small>
+              <div class="float-card glass float-bottom">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" /></svg>
+                <div>12-word recovery</div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <section class="container" aria-label="Cryptographic primitives">
         <div class="spec-strip glass">
-          <div class="spec-cell"><code>Argon2id</code><span>64 MiB · 3 iterations · 1 lane</span></div>
-          <div class="spec-cell"><code>AES-256-GCM</code><span>96-bit random nonce + AAD binding</span></div>
-          <div class="spec-cell"><code>HKDF-SHA256</code><span>Domain-separated key separation</span></div>
-          <div class="spec-cell"><code>BIP-39 · 12 words</code><span>128-bit entropy, checksum verified</span></div>
-          <div class="spec-cell"><code>RFC 6238 TOTP</code><span>SHA1 / SHA256 / SHA512, 100% offline</span></div>
+          <div class="spec-cell"><code>Argon2id</code><span>GPU-resistant KDF</span></div>
+          <div class="spec-cell"><code>AES-256-GCM</code><span>Per-item encryption</span></div>
+          <div class="spec-cell"><code>HKDF-SHA256</code><span>Key separation</span></div>
+          <div class="spec-cell"><code>BIP-39</code><span>12-word recovery</span></div>
+          <div class="spec-cell"><code>RFC 6238</code><span>Offline TOTP</span></div>
         </div>
       </section>
 
       <section class="section container" id="features">
         <div class="section-head reveal">
-          <div class="section-kicker">Why Dial</div>
-          <h2>Everything you need. Nothing in the cloud's hands.</h2>
-          <p>Self-hostable, offline-ready, and engineered so plaintext secrets never leave local memory.</p>
+          <div class="section-kicker">Features</div>
+          <h2>Essentials only.</h2>
         </div>
 
         <div class="feature-grid">
@@ -322,235 +284,187 @@
             <div class="feature-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2M9 2h6" /></svg>
             </div>
-            <h3>Unified Passwords &amp; 2FA</h3>
-            <p>Keep logins and TOTP codes side by side (SHA1/256/512, 6 or 8 digits) with a live countdown dial and one-click copy.</p>
+            <h3>Passwords &amp; 2FA</h3>
+            <p>Side by side. One click to copy.</p>
           </article>
 
           <article class="feature-card glass reveal">
             <div class="feature-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M3 5h18M19 3v18M21 19H3M3 9h4M17 15h4M3 15h4M17 9h4" /></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>
             </div>
-            <h3>Instant <code>otpauth://</code> Import</h3>
-            <p>Paste any <code>otpauth://totp/...</code> URI to auto-fill issuer, account, Base32 secret, and algorithm parameters.</p>
+            <h3>URI Import</h3>
+            <p>Paste otpauth://. Done.</p>
           </article>
 
           <article class="feature-card glass reveal">
             <div class="feature-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1M12 15v3" /></svg>
             </div>
-            <h3>12-Word BIP-39 Recovery</h3>
-            <p>Export an offline recovery kit and verify transcription. Reset your master password and unwrap the original DEK—no cloud re-encryption.</p>
+            <h3>12-word recovery</h3>
+            <p>Reset password. Keep your keys.</p>
           </article>
 
           <article class="feature-card glass reveal">
             <div class="feature-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 2 4 4-3 3-4-4 3-3ZM14.5 5.5l-11 11L2 22l5.5-1.5 11-11" /></svg>
             </div>
-            <h3>Strong Password Generator</h3>
-            <p><code>crypto/rand</code> generation with syntax-colored characters to tell <code>0/O</code> and <code>1/l</code> apart, strength meter, and 20s clipboard clearing.</p>
+            <h3>Generator</h3>
+            <p>Legible glyphs. 20s clipboard clear.</p>
           </article>
 
           <article class="feature-card glass reveal">
             <div class="feature-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" /></svg>
             </div>
-            <h3>Offline-First &amp; Portable</h3>
-            <p>Unlock and generate codes offline from the encrypted local cache, and export zero-plaintext encrypted JSON backups anytime.</p>
+            <h3>Offline-first</h3>
+            <p>Unlock anywhere. Encrypted backups.</p>
           </article>
 
           <article class="feature-card glass reveal">
             <div class="feature-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h8M7 16h10M18 12h.01M6 12h.01" /></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h8M7 16h10" /></svg>
             </div>
-            <h3>Keyboard-First UX</h3>
-            <p>Liquid Glass light &amp; dark themes, <code>⌘K / Ctrl+K</code> instant search, <code>⌘N / Ctrl+N</code> quick create, <code>#tag</code> filters, and favorites.</p>
+            <h3>Keyboard-first</h3>
+            <p>⌘K to search. #tags to filter.</p>
           </article>
         </div>
       </section>
 
       <section class="section container" id="security">
         <div class="section-head reveal">
-          <div class="section-kicker">Zero-Knowledge Architecture</div>
-          <h2>Keys stay in local RAM. Ciphertext goes to the cloud.</h2>
-          <p>Envelope encryption with domain-separated key derivation means a breached sync server leaks only encrypted blobs.</p>
+          <div class="section-kicker">Zero-knowledge</div>
+          <h2>Ciphertext only.</h2>
         </div>
 
         <div class="zk-panel glass reveal">
           <div class="boundary-grid">
             <div class="zone zone-local">
               <div class="zone-head">
-                <h3>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
-                  Your Device (Plaintext &amp; Keys)
-                </h3>
-                <span class="zone-badge">Trusted boundary</span>
+                <h3>Your device</h3>
+                <span class="zone-badge">Keys live here</span>
               </div>
 
               <div class="flow-rows">
                 <div class="flow-row">
-                  <span class="flow-node">Master Password</span>
+                  <span class="flow-node">Password</span>
                   <span class="flow-arrow">→</span>
                   <span class="flow-node mono">Argon2id</span>
                   <span class="flow-arrow">→</span>
-                  <span class="flow-node mono">HKDF-SHA256</span>
-                  <div class="flow-caption">Derives <code>KEK_pwd</code> (RAM only, wraps DEK #1) and <code>AuthHash</code> (bcrypt-hashed on server).</div>
+                  <span class="flow-node mono ram">KEK_pwd</span>
                 </div>
                 <div class="flow-row">
-                  <span class="flow-node">12-Word BIP-39</span>
+                  <span class="flow-node">12 words</span>
                   <span class="flow-arrow">→</span>
-                  <span class="flow-node mono">BIP39 Seed</span>
+                  <span class="flow-node mono">BIP-39</span>
                   <span class="flow-arrow">→</span>
-                  <span class="flow-node mono">HKDF-SHA256</span>
-                  <div class="flow-caption">Derives <code>KEK_rec</code> (wraps DEK #2) and <code>RecoveryAuthHash</code> to prove recovery ownership.</div>
+                  <span class="flow-node mono ram">KEK_rec</span>
                 </div>
                 <div class="flow-row">
-                  <span class="flow-node mono ram">DEK (unwrapped in RAM)</span>
+                  <span class="flow-node">DEK</span>
                   <span class="flow-arrow">→</span>
                   <span class="flow-node mono ram">AES-256-GCM</span>
-                  <div class="flow-caption">Locks on demand and wipes raw DEK &amp; decrypted entries from memory via <code>ZeroBytes</code>.</div>
+                  <span class="flow-arrow">→</span>
+                  <span class="flow-node">Ciphertext</span>
                 </div>
               </div>
             </div>
 
             <div class="zone">
               <div class="zone-head">
-                <h3>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0" /></svg>
-                  Cloud Sync Backend
-                </h3>
-                <span class="zone-badge cloud">Untrusted storage</span>
+                <h3>Cloud backend</h3>
+                <span class="zone-badge cloud">Untrusted</span>
               </div>
 
               <div class="cloud-list">
                 <div class="cloud-item">
                   <code>bcrypt(AuthHash)</code>
-                  <span class="never-pill">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
-                    raw password
-                  </span>
+                  <span class="never-pill">× password</span>
                 </div>
                 <div class="cloud-item">
                   <code>encDekPwd / encDekRec</code>
-                  <span class="never-pill">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
-                    plaintext DEK
-                  </span>
+                  <span class="never-pill">× raw DEK</span>
                 </div>
                 <div class="cloud-item">
-                  <code>ciphertext + nonce</code>
-                  <span class="never-pill">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
-                    readable entries
-                  </span>
-                </div>
-                <div class="cloud-item">
-                  <code>AAD = userId:itemId</code>
-                  <span style="font-size: 11px; color: var(--success)">Anti-swap bound</span>
+                  <code>items.ciphertext</code>
+                  <span class="never-pill">× plaintext</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="crypto-table-wrap">
-            <table class="crypto-table">
-              <thead>
-                <tr><th>Layer</th><th>Primitive / Standard</th><th>What it guarantees</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>Password KDF</td><td><code>Argon2id</code> (64 MiB, 3 iters, 1 lane)</td><td>GPU / ASIC brute-force resistance</td></tr>
-                <tr><td>Key Separation</td><td><code>HKDF-SHA256</code></td><td>Master password and KEK never reach the server</td></tr>
-                <tr><td>Recovery Key</td><td><code>BIP-39</code> (128-bit / 12 English words)</td><td>Checksum-validated phrase, zero blockchain dependency</td></tr>
-                <tr><td>Data Encryption</td><td><code>AES-256-GCM</code></td><td>Per-item 96-bit random nonce + <code>userId:itemId</code> AAD</td></tr>
-                <tr><td>2FA Generation</td><td><code>RFC 6238 TOTP</code></td><td>100% offline computation in Go</td></tr>
-                <tr><td>Memory Hygiene</td><td><code>ZeroBytes</code> on lock</td><td>Wipes raw DEK and decrypted entries from RAM</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="backup-banner glass reveal">
-          <div>
-            <h3>Zero-plaintext backups, verifiable offline</h3>
-            <p>Exported JSON snapshots contain only ciphertext and wrapped keys. Decrypt them offline with your master password and Node.js ≥ 24.7—zero npm packages.</p>
-          </div>
-          <div class="backup-cmd">
-            <span>node scripts/decrypt-backup.mjs backup.json</span>
-            <button type="button" data-copy="node scripts/decrypt-backup.mjs backup.json" data-copied-label="Copied">Copy</button>
+          <div class="flow-foot">
+            <span>Lock wipes RAM <code>ZeroBytes</code></span>
+            <span>Bound to <code>userId:itemId</code></span>
+            <span>Offline backup <code>node scripts/decrypt-backup.mjs</code></span>
+            <button type="button" class="copy-btn" data-copy="node scripts/decrypt-backup.mjs backup.json" data-copied-label="Copied" style="margin-left: auto">Copy</button>
           </div>
         </div>
       </section>
 
       <section class="section container" id="quickstart">
         <div class="section-head reveal">
-          <div class="section-kicker">Quick Start &amp; Self-Hosting</div>
-          <h2>Run locally in minutes. Own the whole stack.</h2>
-          <p>Two prerequisites—Go and Bun—and a sync backend that runs with zero config on a local JSON file.</p>
+          <div class="section-kicker">Quick start</div>
+          <h2>Up and running.</h2>
         </div>
 
         <div class="release-note reveal">
-          <div>
-            <strong>Note on prebuilt installers:</strong> Releases currently publish source archives only. Build a native app locally with <code>bun run build</code>, or run it directly from source below.
-          </div>
-          <a href="https://github.com/cc-hearts/dial/releases" target="_blank" rel="noopener noreferrer">View Releases →</a>
-        </div>
-
-        <div class="hero-tags reveal" style="margin-bottom: 20px">
-          <span class="tag-chip">Prerequisite: Go 1.27.3+</span>
-          <span class="tag-chip">Prerequisite: Bun 1.1+</span>
+          <div>No prebuilt installers yet—run from source or build locally.</div>
+          <a href="https://github.com/cc-hearts/dial/releases" target="_blank" rel="noopener noreferrer">Releases →</a>
         </div>
 
         <div class="quick-grid">
           <div class="term-card glass reveal">
             <div class="term-head">
-              <h3>1. Run the Go Sync Backend</h3>
-              <button type="button" class="copy-btn" data-copy="git clone https://github.com/cc-hearts/dial.git&#10;cd dial/backend&#10;go run ./cmd/server" data-copied-label="Copied">Copy</button>
+              <h3>Backend</h3>
+              <button type="button" class="copy-btn" data-copy="git clone https://github.com/cc-hearts/dial.git&#10;cd dial/backend && go run ./cmd/server" data-copied-label="Copied">Copy</button>
             </div>
             <pre class="term-body"><code><span class="prompt">$</span> git clone https://github.com/cc-hearts/dial.git
-<span class="prompt">$</span> cd dial/backend
-<span class="prompt">$</span> go run ./cmd/server
-<span class="cmt"># Listening on http://127.0.0.1:8787 (store=local-file)
-# No DATABASE_URL needed—persists to ./data/dial-cloud.json</span></code></pre>
+<span class="prompt">$</span> cd dial/backend &amp;&amp; go run ./cmd/server
+<span class="cmt"># :8787 · Go 1.27.3+ · local file store</span></code></pre>
           </div>
 
           <div class="term-card glass reveal">
             <div class="term-head">
-              <h3>2. Run &amp; Package the Desktop App</h3>
+              <h3>Desktop</h3>
               <button type="button" class="copy-btn" data-copy="cd desktop&#10;bun install&#10;bun run dev" data-copied-label="Copied">Copy</button>
             </div>
-            <pre class="term-body"><code><span class="prompt">$</span> cd desktop
-<span class="prompt">$</span> bun install
+            <pre class="term-body"><code><span class="prompt">$</span> cd desktop &amp;&amp; bun install
 <span class="prompt">$</span> bun run dev
-<span class="cmt"># MyGo compiles native binary + Vite hot reload</span>
-<span class="prompt">$</span> bun run build
-<span class="cmt"># Standalone app in desktop/build/ (.app / .dmg / native binary)</span></code></pre>
+<span class="cmt"># Build to desktop/build/: bun run build</span></code></pre>
           </div>
         </div>
 
         <div class="selfhost-strip glass reveal">
           <div>
-            <h3>Zero-ops cloud sync: Vercel Serverless + Neon PostgreSQL</h3>
-            <p>Deploy <code>backend/</code> to Vercel, point <code>DATABASE_URL</code> at Neon, then set your node URL on Dial's login screen or in Settings.</p>
+            <h3>Self-hosted sync</h3>
+            <p>Vercel + Neon. Point Dial at your node URL.</p>
           </div>
           <div class="selfhost-env">
             <code>DATABASE_URL</code>
             <code>TOKEN_SECRET</code>
-            <code>ALLOWED_ORIGINS</code>
-            <a class="btn btn-secondary btn-sm" href="https://github.com/cc-hearts/dial#self-host-backend-vercel--neon" target="_blank" rel="noopener noreferrer">Deploy guide →</a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/cc-hearts/dial#self-host-backend-vercel--neon" target="_blank" rel="noopener noreferrer">Guide →</a>
           </div>
         </div>
       </section>
 
       <section class="section container">
-        <div class="cta-card glass reveal">
-          <span class="brand-logo" style="width: 56px; height: 56px" aria-hidden="true">
-            <img class="logo-light" src="assets/logo.png" alt="" width="56" height="56" />
-            <img class="logo-dark" src="assets/logo-dark.png" alt="" width="56" height="56" />
-          </span>
-          <h2>Own your vault. Audit every line.</h2>
-          <p>MIT-licensed, built in Go and React, and small enough to read in an afternoon. Star the repo or start building Dial today.</p>
-          <div class="cta-buttons">
-            <a class="btn btn-primary" href="https://github.com/cc-hearts/dial" target="_blank" rel="noopener noreferrer">View on GitHub</a>
-            <a class="btn btn-secondary" href="https://github.com/cc-hearts/dial/releases" target="_blank" rel="noopener noreferrer">Browse Releases</a>
+        <div class="cta-card cta-dark reveal">
+          <canvas
+            class="cta-shader"
+            data-dial-shader="brand"
+            data-left-fade="0"
+            aria-hidden="true"
+          ></canvas>
+          <div class="cta-content">
+            <span class="brand-logo" style="width: 48px; height: 48px" aria-hidden="true">
+              <img class="logo-light" src="assets/logo.png" alt="" width="48" height="48" />
+              <img class="logo-dark" src="assets/logo-dark.png" alt="" width="48" height="48" />
+            </span>
+            <h2>Yours. Only yours.</h2>
+            <div class="cta-buttons">
+              <a class="btn btn-primary" href="https://github.com/cc-hearts/dial" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a class="btn btn-secondary" href="https://github.com/cc-hearts/dial/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+            </div>
           </div>
         </div>
       </section>
@@ -558,17 +472,17 @@
 
     <footer class="footer">
       <div class="container footer-inner">
-        <span>Dial · Zero-Knowledge Password &amp; 2FA Vault · MIT License</span>
+        <span>Dial · MIT</span>
         <div class="footer-links">
           <a href="index.html">English</a>
           <a href="zh-CN.html" hreflang="zh-CN" data-lang-switch>简体中文</a>
           <a href="https://github.com/cc-hearts/dial" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="https://github.com/cc-hearts/dial/issues" target="_blank" rel="noopener noreferrer">Issues</a>
-          <a href="#top">Back to top ↑</a>
         </div>
       </div>
     </footer>
 
+    <script src="shader.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

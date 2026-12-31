@@ -154,6 +154,7 @@ Algorithm (matches `desktop/internal/crypto/crypto.go`):
 │   ├── zh-CN.html               # Simplified Chinese landing page
 │   ├── styles.css               # Shared Liquid Glass light/dark styles
 │   ├── script.js                # Theme toggle, RFC 6238 TOTP demo, copy helpers
+│   ├── shader.js                # WebGL satin light-field shader
 │   └── assets/                  # Logos & README preview screenshots
 └── scripts/
     └── decrypt-backup.mjs       # Zero-dependency offline backup decryptor (Node ≥ 24.7)
