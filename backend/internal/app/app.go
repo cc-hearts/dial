@@ -9,6 +9,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -71,17 +72,28 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
 	s.mux.ServeHTTP(w, r)
 }
 
 func (s *Server) isAllowedOrigin(origin string) bool {
-	if len(s.allowedOrigins) == 0 {
-		// In local dev without explicit allowlist, allow localhost origins.
-		return strings.HasPrefix(origin, "http://localhost") ||
-			strings.HasPrefix(origin, "http://127.0.0.1")
+	if len(s.allowedOrigins) > 0 {
+		_, ok := s.allowedOrigins[origin]
+		return ok
 	}
-	_, ok := s.allowedOrigins[origin]
-	return ok
+	u, err := url.Parse(origin)
+	if err != nil || u.Scheme != "http" || u.User != nil || u.Path != "" || u.RawQuery != "" || u.ForceQuery || strings.Contains(origin, "#") {
+		return false
+	}
+	host := u.Hostname()
+	if host != "localhost" && host != "127.0.0.1" {
+		return false
+	}
+	if u.Host == host {
+		return true
+	}
+	port, err := strconv.Atoi(u.Port())
+	return err == nil && port >= 0 && port <= 65535 && u.Host == host+":"+u.Port()
 }
 
 func (s *Server) routes() {
@@ -417,9 +429,12 @@ func (s *Server) withAuth(next func(http.ResponseWriter, *http.Request, *tokenCl
 
 func decodeJSON(r *http.Request, dst any) error {
 	defer r.Body.Close()
-	limited := io.LimitReader(r.Body, maxBodyBytes)
-	dec := json.NewDecoder(limited)
+	dec := json.NewDecoder(r.Body)
 	if err := dec.Decode(dst); err != nil {
+		return errors.New("invalid JSON request body")
+	}
+	var extra any
+	if err := dec.Decode(&extra); err != io.EOF {
 		return errors.New("invalid JSON request body")
 	}
 	return nil

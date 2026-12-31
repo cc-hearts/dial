@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"dial/backend/internal/app"
@@ -99,6 +100,94 @@ func TestZeroKnowledgeAuthSyncAndRecoveryFlow(t *testing.T) {
 	})
 	if loginRes.Code != http.StatusOK {
 		t.Fatalf("login with new authHash failed: %d %s", loginRes.Code, loginRes.Body.String())
+	}
+}
+
+func TestAllowedOrigins(t *testing.T) {
+	st, err := store.NewFileStore("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name      string
+		origin    string
+		allowlist []string
+		allowed   bool
+	}{
+		{name: "localhost", origin: "http://localhost", allowed: true},
+		{name: "localhost port", origin: "http://localhost:5173", allowed: true},
+		{name: "loopback", origin: "http://127.0.0.1", allowed: true},
+		{name: "loopback port", origin: "http://127.0.0.1:8787", allowed: true},
+		{name: "localhost suffix", origin: "http://localhost.example.com"},
+		{name: "loopback suffix", origin: "http://127.0.0.1.example.com"},
+		{name: "userinfo", origin: "http://localhost@evil.example"},
+		{name: "userinfo on localhost", origin: "http://user@localhost"},
+		{name: "path", origin: "http://localhost/path"},
+		{name: "trailing slash", origin: "http://localhost/"},
+		{name: "query", origin: "http://localhost?query=1"},
+		{name: "empty query", origin: "http://localhost?"},
+		{name: "fragment", origin: "http://localhost#fragment"},
+		{name: "empty fragment", origin: "http://localhost#"},
+		{name: "invalid port", origin: "http://localhost:invalid"},
+		{name: "out of range port", origin: "http://localhost:65536"},
+		{name: "empty port", origin: "http://localhost:"},
+		{name: "HTTPS not default", origin: "https://localhost"},
+		{name: "explicit allowlist", origin: "https://vault.example", allowlist: []string{" https://vault.example "}, allowed: true},
+		{name: "allowlist suffix", origin: "https://vault.example.evil", allowlist: []string{"https://vault.example"}},
+		{name: "allowlist disables default", origin: "http://localhost", allowlist: []string{"https://vault.example"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := app.NewServer(st, "unit-test-secret", tc.allowlist)
+			req := httptest.NewRequest(http.MethodOptions, "/api/v1/health", nil)
+			req.Header.Set("Origin", tc.origin)
+			res := httptest.NewRecorder()
+			srv.ServeHTTP(res, req)
+			if res.Code != http.StatusNoContent {
+				t.Fatalf("preflight status = %d", res.Code)
+			}
+			got := res.Header().Get("Access-Control-Allow-Origin")
+			if tc.allowed && got != tc.origin || !tc.allowed && got != "" {
+				t.Fatalf("Access-Control-Allow-Origin = %q, allowed = %v", got, tc.allowed)
+			}
+		})
+	}
+}
+
+func TestJSONRequestBoundaries(t *testing.T) {
+	st, err := store.NewFileStore("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := app.NewServer(st, "unit-test-secret", nil)
+	const maxBodyBytes = 4 << 20
+	const valid = `{"email":"nobody@example.com"}`
+	const padded = `{"email":"nobody@example.com","padding":""}`
+	for _, tc := range []struct {
+		name   string
+		body   string
+		status int
+	}{
+		{"valid", valid, http.StatusNotFound},
+		{"trailing whitespace", valid + " \r\n\t", http.StatusNotFound},
+		{"unknown field", padded, http.StatusNotFound},
+		{"extra JSON object", valid + `{}`, http.StatusBadRequest},
+		{"extra JSON null", valid + `null`, http.StatusBadRequest},
+		{"trailing junk", valid + "junk", http.StatusBadRequest},
+		{"malformed JSON", `{"email":`, http.StatusBadRequest},
+		{"empty", "", http.StatusBadRequest},
+		{"just below limit", valid + strings.Repeat(" ", maxBodyBytes-len(valid)-1), http.StatusNotFound},
+		{"exact limit", valid + strings.Repeat(" ", maxBodyBytes-len(valid)), http.StatusNotFound},
+		{"oversized whitespace", valid + strings.Repeat(" ", maxBodyBytes-len(valid)+1), http.StatusBadRequest},
+		{"oversized field", strings.Replace(padded, `"padding":""`, `"padding":"`+strings.Repeat("x", maxBodyBytes)+`"`, 1), http.StatusBadRequest},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/prelogin", strings.NewReader(tc.body))
+			res := httptest.NewRecorder()
+			srv.ServeHTTP(res, req)
+			if res.Code != tc.status {
+				t.Fatalf("status = %d, want %d; body = %s", res.Code, tc.status, res.Body.String())
+			}
+		})
 	}
 }
 
